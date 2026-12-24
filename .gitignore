@@ -1,0 +1,12 @@
+.gradle/
+.gradle.nosync/
+build/
+build.nosync/
+.kotlin/
+.idea/
+*.iml
+local.properties
+*.jks
+*.keystore
+.DS_Store
+release/

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Somebody looking out of a round peephole. The same eye as in the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M28.5,54a25.5,25.5 0 1,0 51,0a25.5,25.5 0 1,0 -51,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54" android:startY="28" android:endX="54" android:endY="80"
+                android:startColor="#FF55555D" android:endColor="#FF060607" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M31.5,54a22.5,22.5 0 1,0 45,0a22.5,22.5 0 1,0 -45,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="54" android:gradientRadius="22.5">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="0.7" android:color="#FFF7F6F4" />
+                <item android:offset="1" android:color="#FFD2D0CC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M41.8,55.5a12.2,12.2 0 1,0 24.4,0a12.2,12.2 0 1,0 -24.4,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="55.5" android:gradientRadius="12.2">
+                <item android:offset="0.45" android:color="#FFFFD070" />
+                <item android:offset="0.8" android:color="#FFFFB02E" />
+                <item android:offset="1" android:color="#FFE58A00" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M46.4,55.5a7.6,7.6 0 1,0 15.2,0a7.6,7.6 0 1,0 -15.2,0z" android:fillColor="#FF130D06" />
+    <path android:pathData="M47.3,50.6a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M33,46C42,40.4 66,40.4 75,46A22.5,22.5 0 0,0 33,46z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54" android:startY="31" android:endX="54" android:endY="47"
+                android:startColor="#FF4A4A51" android:endColor="#FF2A2A2E" />
+        </aapt:attr>
+    </path>
+</vector>

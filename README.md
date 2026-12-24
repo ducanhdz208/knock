@@ -1,0 +1,64 @@
+# Knock
+
+Every app gets a door. Before you open one that eats your time, you knock, say why, and the
+doorkeeper decides: come in, wait a little, or not now.
+
+An Android app (13 and up) in Kotlin and Jetpack Compose, with Liquid Glass controls.
+
+## What it does
+
+- **Doors.** Put a door in front of any app: free until its daily limit is used up, or a knock on every visit.
+- **The keeper.** Otto, or whatever you call it, listens to your reason and opens the door for some minutes,
+  asks you to wait, or keeps it shut. Four manners, five levels of strictness, English and Vietnamese.
+- **Three brains.** By default the phone decides by itself, offline. With your own API key, Claude or Gemini
+  does; for Gemini a free key is enough. If they don't answer, the phone steps in.
+- **Focus.** All doors stay shut for a session, or for rounds with breaks.
+- **Night hours**, a **side door** for emergencies (no questions, but you hold the button and it is counted),
+  and a **lock** so that loosening a rule takes a knock too.
+
+## Privacy
+
+Knock's accessibility service learns which app opened and nothing else: reading the screen is switched off in
+[`door_service.xml`](app/src/main/res/xml/door_service.xml). Screen time and the log stay on the phone. If Claude
+or Gemini decides, it gets your words, the app's name, why its door is shut, the time, how often it opened today,
+what you wrote about yourself, and the keeper's settings.
+
+With a free Gemini key, Google may use what is sent to improve its products, and people there may read it; with a
+paid one it doesn't. Google's terms ask that users of its API are 18 or older. API keys are encrypted with a key in the
+phone's secure hardware and are never part of the APK.
+
+## Build
+
+JDK 21 and the Android SDK (platform 37.2, build tools 36.0.0).
+
+```
+./gradlew :app:testDebugUnitTest     # unit tests
+./gradlew :app:assembleDebug         # with test hooks, large
+./gradlew :app:assembleRelease       # shrunk, about 6 MB
+```
+
+Release builds are signed with this computer's debug key. Use a key of your own before you publish the app.
+Build output goes to `build.nosync/`, because iCloud leaves such folders alone.
+
+## How it is put together
+
+| Folder | What is in it |
+| --- | --- |
+| `core/` | The house rules as plain Kotlin: when a door is open or shut. No Android, easy to test. |
+| `keeper/` | The three judges, what they are told, their limits and the keeper's lines. |
+| `data/` | Settings, log, usage times, icons, and the locked-away API key. |
+| `service/` | `DoorService` notices which app opens and shows the gate. Also the timer and its notifications. |
+| `ui/` | The screens. `ui/parts/Eye.kt` draws the keeper; `ui/glass/` holds the glass controls. |
+
+A judge only proposes. `Limits` in [`Judge.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/keeper/Judge.kt)
+has the last word on how long a visit may be, whatever the judge says.
+
+To let another company's model decide, add it to `Cloud` in
+[`Cloud.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/keeper/Cloud.kt) and write its judge.
+`GeminiJudge.kt` is a short example. The tests run against a small server on your computer, so they need no key.
+
+## Thanks
+
+- [Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) by Kyant: the glass. The controls in `ui/glass/` are
+  adapted from its samples (Apache License 2.0).
+- [Inter](https://rsms.me/inter/): the typeface (SIL Open Font License 1.1).

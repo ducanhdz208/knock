@@ -1,0 +1,4 @@
+Backdrop and Shapes | Liquid Glass effects by Kyant, Apache License 2.0 | Apache-2.0.txt
+Inter | Typeface by The Inter Project Authors, SIL Open Font License 1.1 | Inter-OFL.txt
+AndroidX, Kotlin, OkHttp, Jackson | Google, JetBrains, Square, FasterXML, Apache License 2.0 | Apache-2.0.txt
+Anthropic Java SDK | Anthropic, Apache License 2.0 | Apache-2.0.txt

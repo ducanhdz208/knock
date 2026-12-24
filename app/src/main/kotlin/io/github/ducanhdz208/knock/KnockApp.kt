@@ -1,0 +1,45 @@
+package io.github.ducanhdz208.knock
+
+import android.app.Application
+import android.content.Context
+import io.github.ducanhdz208.knock.data.House
+import io.github.ducanhdz208.knock.data.InstalledApps
+import io.github.ducanhdz208.knock.data.Secret
+import io.github.ducanhdz208.knock.data.UsageReader
+import io.github.ducanhdz208.knock.keeper.Cloud
+import io.github.ducanhdz208.knock.service.FocusAlarm
+import io.github.ducanhdz208.knock.service.Notices
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/** Holds the few things that every screen and the door service share. */
+class KnockApp : Application() {
+
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val house by lazy { House(filesDir, scope) }
+    val usage by lazy { UsageReader(this) }
+    val apps by lazy { InstalledApps(this) }
+
+    private val secrets = Cloud.entries.associateWith { cloud ->
+        // Claude came first, and its file keeps its old name.
+        lazy { Secret(this, if (cloud == Cloud.CLAUDE) "api_key" else cloud.name.lowercase() + "_key") }
+    }
+
+    fun secret(cloud: Cloud): Secret = secrets.getValue(cloud).value
+
+    override fun onCreate() {
+        super.onCreate()
+        Notices.createChannels(this)
+        // The focus timer follows the session wherever it is started, ended or restored.
+        scope.launch {
+            house.doorway.state.map { it.focus }.distinctUntilChanged().collect { FocusAlarm.follow(this@KnockApp, it) }
+        }
+    }
+}
+
+val Context.knock: KnockApp get() = applicationContext as KnockApp
