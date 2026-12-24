@@ -10,6 +10,8 @@ import io.github.ducanhdz208.knock.data.UsageReader
 import io.github.ducanhdz208.knock.keeper.Cloud
 import io.github.ducanhdz208.knock.service.FocusAlarm
 import io.github.ducanhdz208.knock.service.Notices
+import io.github.ducanhdz208.knock.update.UpdateJob
+import io.github.ducanhdz208.knock.update.Updates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +27,8 @@ class KnockApp : Application() {
     val house by lazy { House(filesDir, scope) }
     val usage by lazy { UsageReader(this) }
     val apps by lazy { InstalledApps(this) }
+
+    val updates by lazy { Updates(this, scope) }
 
     private val secrets = Cloud.entries.associateWith { cloud ->
         // Claude came first, and its file keeps its old name.
@@ -45,6 +49,9 @@ class KnockApp : Application() {
         // The focus timer follows the session wherever it is started, ended or restored.
         scope.launch {
             house.doorway.state.map { it.focus }.distinctUntilChanged().collect { FocusAlarm.follow(this@KnockApp, it) }
+        }
+        scope.launch {
+            house.settings.state.map { it.autoUpdate }.distinctUntilChanged().collect { UpdateJob.follow(this@KnockApp, it) }
         }
     }
 }

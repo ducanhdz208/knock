@@ -211,6 +211,7 @@ fun PrivacyPage(onBack: () -> Unit) {
                 Triple(Icons.Eye, R.string.privacy_screen, R.string.privacy_screen_detail),
                 Triple(Icons.Bars, R.string.privacy_time, R.string.privacy_time_detail),
                 Triple(Icons.Doors, R.string.privacy_words, R.string.privacy_words_detail),
+                Triple(Icons.Download, R.string.privacy_updates, R.string.privacy_updates_detail),
                 Triple(Icons.Shield, R.string.privacy_people, R.string.privacy_people_detail),
             )
             facts.forEachIndexed { index, (icon, title, detail) ->

@@ -67,5 +67,6 @@ object Icons {
         line(circle(12f, 12f, 8.8f) + "M3.4 12H20.6", 2f)
         line("M12 3.2c2.9 2.6 4.1 5.6 4.1 8.8s-1.2 6.2 -4.1 8.8c-2.9 -2.6 -4.1 -5.6 -4.1 -8.8s1.2 -6.2 4.1 -8.8z", 2f)
     }
+    val Download = icon("download") { line("M12 4V14.6M7.2 10.2L12 15L16.8 10.2M5 19.6H19", 2.3f) }
     val Info = icon("info") { line(circle(12f, 12f, 8.8f) + "M12 11.4V16.2M12 7.9V7.95", 2.2f) }
 }

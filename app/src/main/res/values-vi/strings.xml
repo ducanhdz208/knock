@@ -141,6 +141,8 @@
     <string name="privacy_time_detail">Đọc từ nhật ký của Android, chỉ hiện cho bạn xem, không gửi đi đâu.</string>
     <string name="privacy_words">Lý do bạn nói</string>
     <string name="privacy_words_detail">Lưu trên máy này. Chỉ gửi cho Claude hoặc Gemini nếu bạn chọn để họ quyết định.</string>
+    <string name="privacy_updates">Bản mới</string>
+    <string name="privacy_updates_detail">Knock hỏi GitHub xem có không, và không gửi gì về bạn.</string>
     <string name="privacy_people">Không ai khác</string>
     <string name="privacy_people_detail">Không tài khoản, không quảng cáo, không thu thập, không sao lưu lên mạng.</string>
     <string name="forget_knocks">Xoá hết nhật ký</string>
@@ -184,6 +186,25 @@
     <string name="language">Ngôn ngữ</string>
     <string name="language_phone">Theo máy</string>
     <string name="language_note">%1$s trả lời bằng thứ tiếng bạn gõ.</string>
+    <string name="updates">Cập nhật</string>
+    <string name="update_checking">Đang kiểm tra…</string>
+    <string name="update_current">Đang là bản mới nhất</string>
+    <string name="update_available">Có bản %1$s</string>
+    <string name="update_button">Cập nhật</string>
+    <string name="update_downloading">Đang tải, %1$d%%</string>
+    <string name="update_installing">Đang cài…</string>
+    <string name="update_offline">Không kết nối được GitHub</string>
+    <string name="update_not_loaded">Tải về bị lỗi</string>
+    <string name="update_failed">Android không cài được</string>
+    <string name="update_again">Thử lại</string>
+    <string name="update_auto">Tự cập nhật</string>
+    <string name="update_auto_detail">Lúc máy nghỉ, qua Wi-Fi</string>
+    <string name="update_allow">Cho Knock cài bản mới</string>
+    <string name="update_allow_detail">Android chỉ hỏi một lần</string>
+    <string name="update_ready">Đã có Knock %1$s</string>
+    <string name="update_ready_text">Chạm để cài</string>
+    <string name="update_done">Knock đã lên bản %1$s</string>
+    <string name="update_done_text">Chạm để mở</string>
     <plurals name="side_used">
         <item quantity="other">Đã dùng %1$d lần trong 7 ngày qua</item>
     </plurals>

@@ -51,6 +51,7 @@ data class Settings(
     val rulesLocked: Boolean = false,
     val focusMinutes: Int = 25,
     val focusInRounds: Boolean = false,
+    val autoUpdate: Boolean = true,
 ) {
     fun door(packageName: String): Door? = doors.firstOrNull { it.packageName == packageName }
 

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.ducanhdz208.knock.BuildConfig
 import io.github.ducanhdz208.knock.R
 import io.github.ducanhdz208.knock.core.Brain
 import io.github.ducanhdz208.knock.core.Settings
@@ -67,10 +68,11 @@ import io.github.ducanhdz208.knock.ui.parts.clockOfDay
 import io.github.ducanhdz208.knock.ui.parts.rememberCardBackdrop
 import io.github.ducanhdz208.knock.ui.theme.LocalPalette
 import io.github.ducanhdz208.knock.ui.theme.Type
+import io.github.ducanhdz208.knock.update.UpdateState
 import kotlin.math.roundToInt
 
 enum class KeeperPage {
-    CLAUDE, GEMINI, LANGUAGE, PERMISSIONS, PRIVACY, ABOUT;
+    CLAUDE, GEMINI, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT;
 
     companion object {
         fun of(cloud: Cloud) = when (cloud) {
@@ -179,6 +181,13 @@ fun KeeperScreen(permissionsMissing: Boolean, withKey: Set<Cloud>, change: (Sett
         Line(
             stringResource(R.string.language), icon = Icons.Globe, onClick = { onPage(KeeperPage.LANGUAGE) }, chevron = true,
             value = AppLanguage.chosen(LocalContext.current).title(),
+        )
+        Divider(54.dp)
+        val update by LocalContext.current.knock.updates.state.collectAsStateWithLifecycle()
+        Line(
+            stringResource(R.string.updates), icon = Icons.Download, onClick = { onPage(KeeperPage.UPDATES) }, chevron = true,
+            value = (update as? UpdateState.Available)?.let { stringResource(R.string.update_available, it.release.version) }
+                ?: BuildConfig.VERSION_NAME,
         )
         Divider(54.dp)
         Line(

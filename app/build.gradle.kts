@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,6 +9,13 @@ plugins {
 
 // See gradle.properties: iCloud leaves *.nosync folders alone.
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build.nosync/app")
+
+// The release key lies outside the repository. Without it, a build is signed with the debug key of the
+// computer it is made on. That is fine for trying things out, but no release can update such an app.
+val releaseKey = Properties().apply {
+    val file = File(System.getProperty("user.home"), ".android/knock-release.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
 
 android {
     namespace = "io.github.ducanhdz208.knock"
@@ -20,10 +28,19 @@ android {
         applicationId = "io.github.ducanhdz208.knock"
         minSdk = 33 // Liquid Glass bends light with AGSL shaders, which need Android 13.
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
         androidResources.localeFilters += listOf("en", "vi")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releaseKey.isNotEmpty()) create("release") {
+            storeFile = File(releaseKey.getProperty("storeFile"))
+            storePassword = releaseKey.getProperty("storePassword")
+            keyAlias = releaseKey.getProperty("keyAlias")
+            keyPassword = releaseKey.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
@@ -34,8 +51,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Personal builds are signed with this Mac's debug key. Use your own key before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         // Shrunk like the release, with the test hooks of the debug build: shows that R8 broke nothing.
         create("proof") {

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +57,7 @@ import io.github.ducanhdz208.knock.ui.keeper.KeeperPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperScreen
 import io.github.ducanhdz208.knock.ui.keeper.LanguagePage
 import io.github.ducanhdz208.knock.ui.keeper.PrivacyPage
+import io.github.ducanhdz208.knock.ui.keeper.UpdatesPage
 import io.github.ducanhdz208.knock.ui.parts.Icon
 import io.github.ducanhdz208.knock.ui.parts.Icons
 import io.github.ducanhdz208.knock.ui.parts.Sheet
@@ -73,10 +75,11 @@ import io.github.ducanhdz208.knock.ui.today.TodayScreen
 import io.github.ducanhdz208.knock.ui.today.rememberUsedToday
 
 /** A page that lies over the tabs. */
-private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, LANGUAGE, PERMISSIONS, PRIVACY, ABOUT }
+private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT }
 
+/** [updatesWanted]: a notification about a new version was tapped. */
 @Composable
-fun MainScreen() {
+fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
     val context = LocalContext.current
     val house = context.knock.house
     val palette = LocalPalette.current
@@ -85,6 +88,13 @@ fun MainScreen() {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var over by rememberSaveable { mutableStateOf(Over.NOTHING) }
     var door by remember { mutableStateOf<Door?>(null) }
+    LaunchedEffect(updatesWanted) {
+        if (updatesWanted) {
+            over = Over.UPDATES
+            onUpdatesShown()
+        }
+    }
+    LaunchedEffect(settings.autoUpdate) { if (settings.autoUpdate) context.knock.updates.lookIfDue() }
 
     /** With the rules locked, anything that makes them looser needs a knock first. */
     fun change(next: Settings) {
@@ -112,6 +122,7 @@ fun MainScreen() {
                     KeeperPage.CLAUDE -> Over.CLAUDE
                     KeeperPage.GEMINI -> Over.GEMINI
                     KeeperPage.LANGUAGE -> Over.LANGUAGE
+                    KeeperPage.UPDATES -> Over.UPDATES
                     KeeperPage.PERMISSIONS -> Over.PERMISSIONS
                     KeeperPage.PRIVACY -> Over.PRIVACY
                     KeeperPage.ABOUT -> Over.ABOUT
@@ -143,6 +154,7 @@ fun MainScreen() {
             Over.CLAUDE -> CloudPage(Cloud.CLAUDE, back)
             Over.GEMINI -> CloudPage(Cloud.GEMINI, back)
             Over.LANGUAGE -> LanguagePage(back)
+            Over.UPDATES -> UpdatesPage(back)
             Over.PERMISSIONS -> PermissionsPage(back)
             Over.PRIVACY -> PrivacyPage(back)
             Over.ABOUT -> AboutPage(back)

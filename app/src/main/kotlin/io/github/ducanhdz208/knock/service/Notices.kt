@@ -28,6 +28,8 @@ object Notices {
     private const val TURNS = "turns"
     private const val TIMER_ID = 1
     private const val TURN_ID = 2
+    private const val UPDATES = "updates"
+    private const val UPDATE_ID = 3
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -37,7 +39,31 @@ object Notices {
         manager.createNotificationChannel(
             NotificationChannel(TURNS, context.getString(R.string.channel_turns), NotificationManager.IMPORTANCE_HIGH),
         )
+        manager.createNotificationChannel(
+            NotificationChannel(UPDATES, context.getString(R.string.updates), NotificationManager.IMPORTANCE_DEFAULT),
+        )
     }
+
+    /** A new version waits for a tap: on Android's own question, or on the page about updates. */
+    fun updateReady(context: Context, version: String, install: Intent?) {
+        val open = PendingIntent.getActivity(
+            context, UPDATE_ID, install ?: MainActivity.aboutUpdates(context),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val title = context.getString(R.string.update_ready, version)
+        show(
+            context, UPDATE_ID,
+            build(context, UPDATES, title, context.getString(R.string.update_ready_text)).setContentIntent(open).setAutoCancel(true),
+        )
+    }
+
+    fun updated(context: Context, version: String) = show(
+        context, UPDATE_ID,
+        build(context, UPDATES, context.getString(R.string.update_done, version), context.getString(R.string.update_done_text))
+            .setAutoCancel(true),
+    )
+
+    fun hideUpdate(context: Context) = NotificationManagerCompat.from(context).cancel(UPDATE_ID)
 
     fun mayShow(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
