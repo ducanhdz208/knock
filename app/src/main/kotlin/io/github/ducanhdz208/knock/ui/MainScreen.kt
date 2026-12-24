@@ -54,6 +54,7 @@ import io.github.ducanhdz208.knock.ui.keeper.AboutPage
 import io.github.ducanhdz208.knock.ui.keeper.CloudPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperScreen
+import io.github.ducanhdz208.knock.ui.keeper.LanguagePage
 import io.github.ducanhdz208.knock.ui.keeper.PrivacyPage
 import io.github.ducanhdz208.knock.ui.parts.Icon
 import io.github.ducanhdz208.knock.ui.parts.Icons
@@ -72,7 +73,7 @@ import io.github.ducanhdz208.knock.ui.today.TodayScreen
 import io.github.ducanhdz208.knock.ui.today.rememberUsedToday
 
 /** A page that lies over the tabs. */
-private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, PERMISSIONS, PRIVACY, ABOUT }
+private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, LANGUAGE, PERMISSIONS, PRIVACY, ABOUT }
 
 @Composable
 fun MainScreen() {
@@ -110,6 +111,7 @@ fun MainScreen() {
                 over = when (page) {
                     KeeperPage.CLAUDE -> Over.CLAUDE
                     KeeperPage.GEMINI -> Over.GEMINI
+                    KeeperPage.LANGUAGE -> Over.LANGUAGE
                     KeeperPage.PERMISSIONS -> Over.PERMISSIONS
                     KeeperPage.PRIVACY -> Over.PRIVACY
                     KeeperPage.ABOUT -> Over.ABOUT
@@ -140,6 +142,7 @@ fun MainScreen() {
             Over.KNOCKS -> KnocksPage(back)
             Over.CLAUDE -> CloudPage(Cloud.CLAUDE, back)
             Over.GEMINI -> CloudPage(Cloud.GEMINI, back)
+            Over.LANGUAGE -> LanguagePage(back)
             Over.PERMISSIONS -> PermissionsPage(back)
             Over.PRIVACY -> PrivacyPage(back)
             Over.ABOUT -> AboutPage(back)

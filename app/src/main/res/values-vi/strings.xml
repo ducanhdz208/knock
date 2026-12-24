@@ -181,6 +181,9 @@
     <string name="model_fastest">Trả lời nhanh nhất</string>
     <string name="model_better">Phán đoán tốt hơn, chậm hơn chút</string>
     <string name="gemini_key_note">Lấy key ở aistudio.google.com/apikey. Với key miễn phí, Google có thể dùng những gì bạn nói ở đây để cải thiện sản phẩm, và nhân viên của họ có thể đọc. Key được mã hoá và chỉ nằm trên máy này.</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="language_phone">Theo máy</string>
+    <string name="language_note">%1$s trả lời bằng thứ tiếng bạn gõ.</string>
     <plurals name="side_used">
         <item quantity="other">Đã dùng %1$d lần trong 7 ngày qua</item>
     </plurals>

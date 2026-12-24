@@ -2,6 +2,7 @@ package io.github.ducanhdz208.knock
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import io.github.ducanhdz208.knock.data.House
 import io.github.ducanhdz208.knock.data.InstalledApps
 import io.github.ducanhdz208.knock.data.Secret
@@ -31,6 +32,12 @@ class KnockApp : Application() {
     }
 
     fun secret(cloud: Cloud): Secret = secrets.getValue(cloud).value
+
+    /** Android shows the names of the notification channels, so they follow the language too. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Notices.createChannels(this)
+    }
 
     override fun onCreate() {
         super.onCreate()

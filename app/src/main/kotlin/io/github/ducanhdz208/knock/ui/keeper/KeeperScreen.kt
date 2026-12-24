@@ -70,7 +70,7 @@ import io.github.ducanhdz208.knock.ui.theme.Type
 import kotlin.math.roundToInt
 
 enum class KeeperPage {
-    CLAUDE, GEMINI, PERMISSIONS, PRIVACY, ABOUT;
+    CLAUDE, GEMINI, LANGUAGE, PERMISSIONS, PRIVACY, ABOUT;
 
     companion object {
         fun of(cloud: Cloud) = when (cloud) {
@@ -176,6 +176,11 @@ fun KeeperScreen(permissionsMissing: Boolean, withKey: Set<Cloud>, change: (Sett
     }
 
     Card(Modifier.padding(top = 28.dp)) {
+        Line(
+            stringResource(R.string.language), icon = Icons.Globe, onClick = { onPage(KeeperPage.LANGUAGE) }, chevron = true,
+            value = AppLanguage.chosen(LocalContext.current).title(),
+        )
+        Divider(54.dp)
         Line(
             stringResource(R.string.permissions), icon = Icons.Eye, onClick = { onPage(KeeperPage.PERMISSIONS) }, chevron = true,
             value = stringResource(if (permissionsMissing) R.string.permissions_missing else R.string.permissions_ok),
