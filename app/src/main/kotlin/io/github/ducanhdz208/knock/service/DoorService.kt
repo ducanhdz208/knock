@@ -21,6 +21,7 @@ import io.github.ducanhdz208.knock.core.Why
 import io.github.ducanhdz208.knock.core.startOfDay
 import io.github.ducanhdz208.knock.knock
 import io.github.ducanhdz208.knock.ui.gate.GateActivity
+import io.github.ducanhdz208.knock.ui.gate.GateWindow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -31,8 +32,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.ZoneId
 
 /**
@@ -48,27 +51,40 @@ class DoorService : AccessibilityService() {
     private val pill by lazy { TimePill(this) }
 
     /** The app the person is in, as far as we know. */
-    private var inside: String? = null
+    private val inside = MutableStateFlow<String?>(null)
     private var watch: Job? = null
 
-    private val screen = object : BroadcastReceiver() {
+    /** The gate as a window, on phones that don't show it as a screen. */
+    private var window: GateWindow? = null
+    private var screensWork = true
+
+    private val signals = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> stopWatching()
+                Intent.ACTION_SCREEN_OFF -> {
+                    stopWatching()
+                    window?.giveWay()
+                }
                 Intent.ACTION_USER_PRESENT -> lookAround()
+                CLOSE_DIALOGS -> when (intent.getStringExtra("reason")) {
+                    "homekey", "recentapps" -> window?.goneElsewhere()
+                }
             }
         }
     }
 
     override fun onServiceConnected() {
         connected.value = true
-        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT) }
-        ContextCompat.registerReceiver(this, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(CLOSE_DIALOGS)
+        }
+        ContextCompat.registerReceiver(this, signals, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         // A rule that changes while its app is open takes effect at once.
         scope.launch {
             combine(knock.house.settings.state, knock.house.doorway.state) { _, _ -> }
                 .drop(1)
-                .collect { inside?.let(::look) }
+                .collect { inside.value?.let(::look) }
         }
         lookAround()
     }
@@ -94,7 +110,7 @@ class DoorService : AccessibilityService() {
         debug { "window: $app $window" }
         scope.launch {
             // Bubbles and pop-ups of apps in the background open windows too. Those are not visits.
-            val isVisit = app == inside || withContext(Dispatchers.Default) {
+            val isVisit = app == inside.value || withContext(Dispatchers.Default) {
                 isActivity(app, window) || knock.usage.inFront() == app
             }
             if (isVisit) arrived(app)
@@ -102,8 +118,10 @@ class DoorService : AccessibilityService() {
     }
 
     private fun arrived(app: String) {
-        if (app == inside && watch?.isActive == true) return
-        inside = app
+        // Nothing new: it is being watched already, or it has no door to watch.
+        if (app == inside.value && (watch?.isActive == true || knock.house.settings.value.door(app) == null)) return
+        inside.value = app
+        window?.arrived(app)
         look(app)
     }
 
@@ -146,10 +164,43 @@ class DoorService : AccessibilityService() {
 
     private suspend fun stopAtDoor(app: String, why: Why) {
         if (!getSystemService(PowerManager::class.java).isInteractive) return
-        startActivity(GateActivity.intent(this, app, why))
-        // Should Android refuse to show the gate, the home screen will do.
-        delay(1500)
-        if (inside == app && !GateActivity.isShowing) performGlobalAction(GLOBAL_ACTION_HOME)
+        window?.let { if (it.target == app) return it.keepOut() else it.giveWay() }
+        if (screensWork) {
+            startActivity(GateActivity.intent(this, app, why))
+            if (GateActivity.isComing(this)) {
+                delay(1500) // ends early: when the gate arrives, the watch on this app is over
+                if (inside.value != app || GateActivity.isShowing) return
+                screensWork = false
+            }
+        }
+        window = try {
+            GateWindow(
+                this, app, why, goHome = ::goHome, bringBack = { bringBack(app) },
+                onGone = { wentIn ->
+                    window = null
+                    if (wentIn && inside.value != app) pill.showOpen(knock.apps.name(app))
+                },
+            )
+        } catch (e: RuntimeException) { // Android refuses windows in many ways. The home screen will do.
+            Log.w("Knock", "Could not show the gate", e)
+            goHome()
+            null
+        }
+    }
+
+    private fun goHome() {
+        inside.value = null // until the home screen has arrived
+        performGlobalAction(GLOBAL_ACTION_HOME)
+    }
+
+    /** Opens [app] behind the gate. Where the phone drops that order too, the person walks in by themselves. */
+    private suspend fun bringBack(app: String) {
+        packageManager.getLaunchIntentForPackage(app)?.let(::startActivity)
+        withTimeoutOrNull(700) { inside.first { it == app } }
+    }
+
+    override fun startActivity(intent: Intent) {
+        if (!isDropped(windowInView = window != null)) super.startActivity(intent)
     }
 
     private fun stopWatching() {
@@ -178,7 +229,8 @@ class DoorService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         connected.value = false
         stopWatching()
-        unregisterReceiver(screen)
+        window?.giveWay()
+        unregisterReceiver(signals)
         return super.onUnbind(intent)
     }
 
@@ -189,6 +241,10 @@ class DoorService : AccessibilityService() {
 
     companion object {
         private val connected = MutableStateFlow(false)
+
+        /** How Android says that Home or Recents was pressed. Only sending it is a thing of the past. */
+        @Suppress("DEPRECATION")
+        private const val CLOSE_DIALOGS = Intent.ACTION_CLOSE_SYSTEM_DIALOGS
 
         /** True while Android keeps the service running. */
         val isRunning: StateFlow<Boolean> = connected.asStateFlow()
@@ -202,3 +258,12 @@ class DoorService : AccessibilityService() {
         }
     }
 }
+
+/** Which orders to open a screen a phone drops: none, those of apps that show no window, or all. */
+enum class Dropping { NOTHING, OUT_OF_VIEW, EVERYTHING }
+
+/** Test builds can play such a phone. */
+var debugDropping = Dropping.NOTHING
+
+private fun isDropped(windowInView: Boolean): Boolean = BuildConfig.BUILD_TYPE != "release" &&
+    (debugDropping == Dropping.EVERYTHING || debugDropping == Dropping.OUT_OF_VIEW && !windowInView)

@@ -178,6 +178,7 @@
     <string name="service_summary">Biết khi một app có cửa được mở</string>
     <string name="service_description">Knock dùng dịch vụ này để biết bạn vừa mở app nào, rồi hỏi lý do trước khi cho vào. Nó chỉ nhận tên app: quyền đọc nội dung màn hình đã bị tắt.</string>
     <string name="pill_last_minute">Còn 1 phút</string>
+    <string name="pill_open">%1$s đã mở cửa</string>
     <string name="pill_seconds">%1$d giây</string>
     <string name="brain_gemini_detail">Hiểu ý bạn hơn. API key miễn phí là đủ.</string>
     <string name="cloud_key">API key</string>

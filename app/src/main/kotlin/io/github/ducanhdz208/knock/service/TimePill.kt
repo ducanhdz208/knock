@@ -31,9 +31,15 @@ class TimePill(private val service: AccessibilityService) {
     /** The last seconds, counted down. */
     fun showCountdown(end: Long) = show(end, visibleFor = 11_000L)
 
-    private fun show(end: Long, visibleFor: Long) {
+    /** "TikTok is open", for a person who has to walk in by themselves. */
+    fun showOpen(app: String) {
+        val name = if (app.length > 18) app.take(17).trimEnd() + "…" else app
+        show(Long.MAX_VALUE, visibleFor = 5_000L, service.getString(R.string.pill_open, name))
+    }
+
+    private fun show(end: Long, visibleFor: Long, text: String? = null) {
         hide()
-        val capsule = Capsule(end, SystemClock.uptimeMillis() + visibleFor)
+        val capsule = Capsule(end, SystemClock.uptimeMillis() + visibleFor, text)
         val density = service.resources.displayMetrics.density
         val top = windows.currentWindowMetrics.windowInsets
             .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()).top
@@ -58,7 +64,7 @@ class TimePill(private val service: AccessibilityService) {
         view = null
     }
 
-    private inner class Capsule(private val end: Long, private val goneAt: Long) : View(service) {
+    private inner class Capsule(private val end: Long, private val goneAt: Long, private val text: String?) : View(service) {
 
         private val density = resources.displayMetrics.density
         private val shownAt = SystemClock.uptimeMillis()
@@ -77,17 +83,17 @@ class TimePill(private val service: AccessibilityService) {
         private val oval = RectF()
 
         private fun label(): String {
+            if (text != null) return text
             val seconds = ceil((end - System.currentTimeMillis()) / 1000.0).toInt().coerceAtLeast(0)
             return if (seconds > 30) service.getString(R.string.pill_last_minute)
             else service.getString(R.string.pill_seconds, seconds)
         }
 
         fun neededWidth(): Int {
-            val text = maxOf(
-                words.measureText(service.getString(R.string.pill_last_minute)),
-                words.measureText(service.getString(R.string.pill_seconds, 10)),
+            val labels = if (text != null) listOf(text) else listOf(
+                service.getString(R.string.pill_last_minute), service.getString(R.string.pill_seconds, 10),
             )
-            return (text + 62 * density).toInt()
+            return (labels.maxOf(words::measureText) + 62 * density).toInt()
         }
 
         override fun onDraw(canvas: Canvas) {

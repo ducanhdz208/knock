@@ -15,6 +15,8 @@ import io.github.ducanhdz208.knock.core.Visit
 import io.github.ducanhdz208.knock.keeper.Cloud
 import io.github.ducanhdz208.knock.keeper.debugServer
 import io.github.ducanhdz208.knock.knock
+import io.github.ducanhdz208.knock.service.Dropping
+import io.github.ducanhdz208.knock.service.debugDropping
 
 /**
  * Only in debug builds: puts the app into a state from the command line, for tests on an emulator.
@@ -46,6 +48,7 @@ class TestReceiver : BroadcastReceiver() {
             house.startFocus(Focus(now - MINUTE + seconds.toLong() * 1000, 1, 1, text("rounds")?.toInt() ?: 1))
         }
         text("server")?.let { debugServer = it }
+        text("dropping")?.let { debugDropping = Dropping.valueOf(it) }
         text("brain")?.let { b -> house.settings.update { it.copy(brain = Brain.valueOf(b)) } }
         text("model")?.let { m -> house.settings.update { it.withModel(it.brain, m) } }
         text("key")?.let(context.knock.secret(Cloud.CLAUDE)::write)

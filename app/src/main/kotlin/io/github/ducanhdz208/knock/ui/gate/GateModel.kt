@@ -1,6 +1,9 @@
 package io.github.ducanhdz208.knock.ui.gate
 
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ducanhdz208.knock.KnockApp
@@ -62,6 +65,9 @@ class GateModel(private val app: KnockApp, val target: String, val why: Why) : V
 
     private val current = MutableStateFlow(firstWords())
     val state: StateFlow<GateState> = current.asStateFlow()
+
+    /** The card of the side door is up. */
+    var sideDoorOpen by mutableStateOf(false)
 
     /** What came before still counts: a promise to wait for, or a door that was just shut. */
     private fun firstWords(): GateState {

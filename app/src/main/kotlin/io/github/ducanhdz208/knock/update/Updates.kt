@@ -13,6 +13,7 @@ import io.github.ducanhdz208.knock.data.JsonStore
 import io.github.ducanhdz208.knock.knock
 import io.github.ducanhdz208.knock.service.Notices
 import io.github.ducanhdz208.knock.ui.gate.GateActivity
+import io.github.ducanhdz208.knock.ui.gate.GateWindow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +140,7 @@ class Updates(private val context: Context, private val scope: CoroutineScope) {
 
     /** The nightly turn: nobody is looking, so it either works without a question or leaves a note. */
     suspend fun updateQuietly() {
-        if (GateActivity.isShowing || context.knock.house.doorway.value.focus != null) return
+        if (GateActivity.isShowing || GateWindow.isShowing || context.knock.house.doorway.value.focus != null) return
         val release = check() ?: return
         if (mayInstall()) {
             install(release, wanted = false)

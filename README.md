@@ -72,6 +72,10 @@ there, at night or when the person taps Update. Android accepts it only if it is
 A judge only proposes. `Limits` in [`Judge.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/keeper/Judge.kt)
 has the last word on how long a visit may be, whatever the judge says.
 
+The gate is a screen of its own, `GateActivity`. Some phones, such as Xiaomi's, keep apps from opening a screen from the
+background. There [`GateWindow.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/ui/gate/GateWindow.kt) shows the same
+gate as a window of the accessibility service, and the home screen takes the place of the app behind it.
+
 To let another company's model decide, add it to `Cloud` in
 [`Cloud.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/keeper/Cloud.kt) and write its judge.
 `GeminiJudge.kt` is a short example. The tests run against a small server on your computer, so they need no key.

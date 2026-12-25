@@ -179,6 +179,7 @@
     <string name="service_summary">Notices when an app with a door opens</string>
     <string name="service_description">Knock uses this to notice which app you open, so that it can ask you why before it lets you in. It gets the name of the app and nothing else: reading the content of your screen is switched off.</string>
     <string name="pill_last_minute">1 min left</string>
+    <string name="pill_open">%1$s is open</string>
     <string name="pill_seconds">%1$d sec</string>
     <string name="brain_gemini_detail">Understands more of what you mean. A free API key is enough.</string>
     <string name="cloud_key">API key</string>

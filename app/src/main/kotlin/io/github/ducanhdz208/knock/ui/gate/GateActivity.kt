@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.gate
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -32,6 +33,8 @@ class GateActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // It took so long that the gate already stands as a window. One is enough.
+        if (GateWindow.isShowing) return finish()
         enableEdgeToEdge()
         setContent {
             KnockTheme {
@@ -101,6 +104,14 @@ class GateActivity : ComponentActivity() {
         @Volatile
         var isShowing = false
             private set
+
+        /** Right after the order to open it: did Android take that order? Some phones drop it without a word. */
+        fun isComing(context: Context): Boolean =
+            context.getSystemService(ActivityManager::class.java).appTasks.any { task ->
+                // A task that ends at this moment has nothing more to tell.
+                val info = runCatching { task.taskInfo }.getOrNull()
+                info?.isRunning == true && info.baseIntent.component?.className == GateActivity::class.java.name
+            }
 
         fun intent(context: Context, target: String, why: Why): Intent =
             Intent(context, GateActivity::class.java)

@@ -13,6 +13,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,6 +65,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
@@ -128,7 +130,7 @@ import kotlin.math.hypot
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GateScreen(
-    model: GateModel, onSettled: () -> Unit, onOpening: () -> Unit, onOpened: () -> Unit, onLeave: () -> Unit,
+    model: GateModel, onSettled: () -> Unit, onOpening: suspend () -> Unit, onOpened: () -> Unit, onLeave: () -> Unit,
 ) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
@@ -139,7 +141,6 @@ fun GateScreen(
     val backdrop = rememberLayerBackdrop()
 
     var typing by remember { mutableStateOf(false) }
-    var sideDoor by remember { mutableStateOf(false) }
     val keyboard = WindowInsets.isImeVisible
 
     // The gate fades in over the app, and then turns opaque.
@@ -157,8 +158,8 @@ fun GateScreen(
         if (opening) return
         opening = true
         focus.clearFocus()
-        onOpening()
         scope.launch {
+            onOpening()
             // First the eye opens wide, then the pupil.
             hole.animateTo(1f, tween(600, delayMillis = 240, easing = CubicBezierEasing(0.6f, 0f, 0.25f, 1f)))
             onOpened()
@@ -178,6 +179,7 @@ fun GateScreen(
 
     Box(
         Modifier.fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures { focus.clearFocus() } } // puts the keyboard away
             .graphicsLayer {
                 alpha = shown.value
                 compositingStrategy = CompositingStrategy.Offscreen
@@ -242,7 +244,7 @@ fun GateScreen(
                             Text(stringResource(R.string.gate_leave), style = Type.headline)
                         }
                         if (model.why != Why.RULES) {
-                            LiquidButton({ sideDoor = true }, backdrop, Modifier.weight(1f)) {
+                            LiquidButton({ model.sideDoorOpen = true }, backdrop, Modifier.weight(1f)) {
                                 Text(stringResource(R.string.side_door), style = Type.headline)
                             }
                         }
@@ -252,9 +254,9 @@ fun GateScreen(
         }
     }
 
-    Sheet(if (sideDoor) Unit else null, stringResource(R.string.side_door), { sideDoor = false }) {
+    Sheet(if (model.sideDoorOpen) Unit else null, stringResource(R.string.side_door), { model.sideDoorOpen = false }) {
         SideDoor { until, minutes ->
-            sideDoor = false
+            model.sideDoorOpen = false
             model.openSideDoor(until, minutes)
             open()
         }
