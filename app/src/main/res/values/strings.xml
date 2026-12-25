@@ -48,6 +48,9 @@
     <string name="add_title">Pick apps</string>
     <string name="add_search">Search apps</string>
     <string name="add_note">Each one starts with 45 minutes a day. Tap a door later to change it.</string>
+    <string name="add_sinks">Usual time sinks</string>
+    <string name="add_others">Other apps</string>
+    <string name="add_has_door">Has a door</string>
     <string name="add_none">No app by that name</string>
     <string name="gate_limit">%1$s of %2$s used today</string>
     <string name="gate_visit">You wanted to be asked each time</string>
@@ -115,6 +118,9 @@
     <string name="night_detail">Every door is shut</string>
     <string name="night_from">From</string>
     <string name="night_until">Until</string>
+    <string name="wheel_hour">Hour</string>
+    <string name="wheel_minute">Minute</string>
+    <string name="wheel_half">Half of the day</string>
     <string name="lock_rules">Lock the rules</string>
     <string name="lock_rules_detail">To loosen a rule, you knock first.</string>
     <string name="permissions">Permissions</string>
@@ -162,9 +168,12 @@
     <string name="allow_notes">Show the focus timer</string>
     <string name="allow_notes_detail">A notification while a session runs. Optional.</string>
     <string name="turn_on">Turn on</string>
-    <string name="blocked_title">Switch greyed out?</string>
-    <string name="blocked_detail">Android holds this back for apps installed from a file. Try the switch once, then open App info, tap ⋮ at the top and choose “Allow restricted settings”.</string>
-    <string name="app_info">App info</string>
+    <string name="refused_title">Android is blocking this</string>
+    <string name="refused_step_1">Open App info</string>
+    <string name="refused_step_2">Tap ⋮ at the top, choose “Allow restricted settings”</string>
+    <string name="refused_step_3">Come back and tap Turn on</string>
+    <string name="refused_hint">Not in the menu? Tap Turn on and try the switch once first.</string>
+    <string name="open">Open</string>
     <string name="later">Later</string>
     <string name="service_name">Knock</string>
     <string name="service_summary">Notices when an app with a door opens</string>

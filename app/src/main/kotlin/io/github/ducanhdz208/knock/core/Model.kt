@@ -55,6 +55,9 @@ data class Settings(
 ) {
     fun door(packageName: String): Door? = doors.firstOrNull { it.packageName == packageName }
 
+    /** With a door for exactly these apps. One that had a door before keeps its rule. */
+    fun withDoors(packageNames: List<String>): Settings = copy(doors = packageNames.map { door(it) ?: Door(it) })
+
     fun modelOf(brain: Brain): String = if (brain == Brain.GEMINI) geminiModel else model
 
     fun withModel(brain: Brain, id: String): Settings =

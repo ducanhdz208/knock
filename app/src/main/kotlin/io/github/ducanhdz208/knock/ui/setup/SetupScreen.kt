@@ -65,13 +65,10 @@ fun SetupScreen(onDone: () -> Unit) {
     ) { at ->
         when (at) {
             0 -> Welcome { step = 1 }
-            1 -> AddDoorsPage(
-                onBack = { step = 0 },
-                onAdd = { doors ->
-                    doors.forEach(house::putDoor)
-                    step = 2
-                },
-            )
+            1 -> AddDoorsPage(setup = true, onBack = { step = 0 }) { picked ->
+                house.settings.update { it.withDoors(picked) }
+                step = 2
+            }
             else -> Allow(onDone)
         }
     }

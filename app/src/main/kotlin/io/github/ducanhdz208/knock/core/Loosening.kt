@@ -15,4 +15,4 @@ fun Settings.isLooserThan(old: Settings): Boolean {
 }
 
 /** Minutes from the start of the night to its end, across midnight if need be. */
-private val Night.length: Int get() = (until - from + 24 * 60) % (24 * 60)
+val Night.length: Int get() = (until - from + 24 * 60) % (24 * 60)

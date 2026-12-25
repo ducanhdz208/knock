@@ -14,7 +14,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import java.text.Collator
 
-data class InstalledApp(val packageName: String, val name: String)
+/** [timeSink]: one of the apps that most people want a door for. */
+data class InstalledApp(val packageName: String, val name: String, val timeSink: Boolean)
 
 /** Names and icons of the apps on this phone. */
 class InstalledApps(private val context: Context) {
@@ -30,10 +31,8 @@ class InstalledApps(private val context: Context) {
             .map { it.activityInfo.packageName }
             .distinct()
             .filter { it != context.packageName }
-            .map { InstalledApp(it, name(it)) }
-            .sortedWith(
-                compareBy<InstalledApp> { it.packageName !in TIME_SINKS }.thenBy(byName) { it.name },
-            )
+            .map { InstalledApp(it, name(it), it in TIME_SINKS) }
+            .sortedWith(compareByDescending<InstalledApp> { it.timeSink }.thenBy(byName) { it.name })
     }
 
     fun name(packageName: String): String = try {

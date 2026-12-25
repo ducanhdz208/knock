@@ -1,7 +1,5 @@
 package io.github.ducanhdz208.knock.ui.keeper
 
-import android.app.TimePickerDialog
-import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -11,7 +9,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,7 +17,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,10 +82,13 @@ private val STRICT_NAMES = listOf(R.string.strict_1, R.string.strict_2, R.string
 
 /**
  * Who stands at the door. [change] applies a new set of rules, or asks for a knock first.
- * [withKey] are the companies for which there is a key.
+ * [withKey] are the companies for which there is a key. [onNight] sets the start of the night, or its end.
  */
 @Composable
-fun KeeperScreen(permissionsMissing: Boolean, withKey: Set<Cloud>, change: (Settings) -> Unit, onPage: (KeeperPage) -> Unit) {
+fun KeeperScreen(
+    permissionsMissing: Boolean, withKey: Set<Cloud>, change: (Settings) -> Unit, onNight: (atStart: Boolean) -> Unit,
+    onPage: (KeeperPage) -> Unit,
+) {
     val palette = LocalPalette.current
     val settings by LocalContext.current.knock.house.settings.state.collectAsStateWithLifecycle()
     val keeper = settings.keeper
@@ -166,9 +165,9 @@ fun KeeperScreen(permissionsMissing: Boolean, withKey: Set<Cloud>, change: (Sett
         AnimatedVisibility(night.on) {
             Column {
                 Divider(54.dp)
-                TimeLine(stringResource(R.string.night_from), night.from) { change(settings.copy(night = night.copy(from = it))) }
+                TimeLine(stringResource(R.string.night_from), night.from) { onNight(true) }
                 Divider(54.dp)
-                TimeLine(stringResource(R.string.night_until), night.until) { change(settings.copy(night = night.copy(until = it))) }
+                TimeLine(stringResource(R.string.night_until), night.until) { onNight(false) }
             }
         }
         Divider(54.dp)
@@ -259,17 +258,5 @@ fun SwitchLine(
 )
 
 @Composable
-private fun TimeLine(title: String, minute: Int, onChange: (Int) -> Unit) {
-    val context = LocalContext.current
-    val palette = LocalPalette.current
-    Line(
-        title, Modifier.padding(start = 36.dp), value = context.clockOfDay(minute),
-        onClick = {
-            val theme = if (palette.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert
-            else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
-            TimePickerDialog(
-                context, theme, { _, h, m -> onChange(h * 60 + m) }, minute / 60, minute % 60, DateFormat.is24HourFormat(context),
-            ).show()
-        },
-    )
-}
+private fun TimeLine(title: String, minute: Int, onClick: () -> Unit) =
+    Line(title, Modifier.padding(start = 36.dp), value = LocalContext.current.clockOfDay(minute), onClick = onClick, chevron = true)

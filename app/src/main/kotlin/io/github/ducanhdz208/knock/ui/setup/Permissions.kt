@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,9 +72,16 @@ fun PermissionList(allowed: Allowed) {
     val context = LocalContext.current
     val app = Uri.fromParts("package", context.packageName, null)
     val askForNotes = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    var triedNotice by rememberSaveable { mutableStateOf(false) }
+    var triedUsage by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Somebody who comes back from the settings without the permission was most likely refused.
+        if (triedNotice && !allowed.notice || triedUsage && !allowed.usage) {
+            Refused { context.openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)) }
+        }
         Card {
             Permission(Icons.Eye, R.string.allow_notice, R.string.allow_notice_detail, allowed.notice) {
+                triedNotice = true
                 // Lands on Knock's own row where the phone supports it.
                 val me = ComponentName(context, DoorService::class.java).flattenToString()
                 context.openSettings(
@@ -84,6 +92,7 @@ fun PermissionList(allowed: Allowed) {
             }
             Divider(54.dp)
             Permission(Icons.Bars, R.string.allow_usage, R.string.allow_usage_detail, allowed.usage) {
+                triedUsage = true
                 context.openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, app))
             }
             Divider(54.dp)
@@ -91,19 +100,29 @@ fun PermissionList(allowed: Allowed) {
                 askForNotes.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        if (!allowed.enough) {
-            val palette = LocalPalette.current
-            Card {
-                Column(Modifier.padding(18.dp), Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.blocked_title), style = Type.subheadStrong)
-                    Text(stringResource(R.string.blocked_detail), style = Type.footnote, color = palette.secondary)
-                    Pill(
-                        stringResource(R.string.app_info),
-                        { context.openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)) },
-                        Modifier.padding(top = 4.dp),
-                    )
+    }
+}
+
+/**
+ * Android refuses both permissions to an app that was installed from a file, until the person lifts
+ * that by hand. The menu entry for it appears once the switch has been tried.
+ */
+@Composable
+private fun Refused(onAppInfo: () -> Unit) {
+    val palette = LocalPalette.current
+    Card {
+        Column(Modifier.padding(18.dp), Arrangement.spacedBy(14.dp)) {
+            Text(stringResource(R.string.refused_title), style = Type.headline)
+            listOf(R.string.refused_step_1, R.string.refused_step_2, R.string.refused_step_3).forEachIndexed { index, step ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(26.dp).clip(CircleShape).background(palette.fill), Alignment.Center) {
+                        Text("${index + 1}", style = Type.footnoteStrong)
+                    }
+                    Text(stringResource(step), Modifier.weight(1f), Type.subhead)
+                    if (index == 0) Pill(stringResource(R.string.open), onAppInfo, prominent = true)
                 }
             }
+            Text(stringResource(R.string.refused_hint), style = Type.footnote, color = palette.secondary)
         }
     }
 }

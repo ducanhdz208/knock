@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -63,31 +64,37 @@ fun rememberCardBackdrop(color: Color = LocalPalette.current.card): Backdrop = r
 
 /** Two to four choices in one capsule. */
 @Composable
-fun Segments(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun Segments(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
+    Segments(labels.size, selected, onSelect, modifier) { index ->
+        Text(
+            labels[index], Modifier.padding(horizontal = 6.dp),
+            if (index == selected) Type.footnoteStrong else Type.footnote, maxLines = 1, align = TextAlign.Center,
+        )
+    }
+
+@Composable
+fun Segments(
+    count: Int, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, height: Dp = 44.dp,
+    label: @Composable (Int) -> Unit,
+) {
     val palette = LocalPalette.current
     BoxWithConstraints(
-        modifier.fillMaxWidth().height(44.dp).clip(Capsule()).background(palette.fill).padding(3.dp),
+        modifier.fillMaxWidth().height(height).clip(Capsule()).background(palette.fill).padding(3.dp),
     ) {
-        val width = maxWidth / labels.size
+        val width = maxWidth / count
         val at by animateDpAsState(width * selected, spring(0.82f, 520f), label = "segment")
         Box(
-            Modifier.offset(x = at).size(width, 38.dp).shadow(3.dp, Capsule(), ambientColor = Color(0x40000000))
+            Modifier.offset(x = at).size(width, height - 6.dp).shadow(3.dp, Capsule(), ambientColor = Color(0x40000000))
                 .clip(Capsule()).background(if (palette.dark) Color(0xFF636366) else Color.White),
         )
         Row(Modifier.fillMaxSize().selectableGroup()) {
-            labels.forEachIndexed { index, label ->
+            repeat(count) { index ->
                 Box(
                     Modifier.weight(1f).fillMaxHeight().selectable(
                         index == selected, interactionSource = null, indication = null, role = Role.RadioButton,
                     ) { onSelect(index) },
                     Alignment.Center,
-                ) {
-                    Text(
-                        label, Modifier.padding(horizontal = 6.dp),
-                        if (index == selected) Type.footnoteStrong else Type.footnote, maxLines = 1,
-                        align = TextAlign.Center,
-                    )
-                }
+                ) { label(index) }
             }
         }
     }

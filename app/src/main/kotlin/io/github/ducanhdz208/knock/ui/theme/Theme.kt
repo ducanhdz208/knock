@@ -124,5 +124,6 @@ object Type {
     val footnoteStrong = text(13, 18, 600, tracking = -0.004)
     val caption = text(12, 16, tracking = 0.0)
     val tab = text(11, 13, 600, tracking = 0.0)
+    val wheel = text(23, 28).copy(fontFeatureSettings = "tnum")
     val timer = display(64, 70, 600).copy(fontFeatureSettings = "tnum")
 }

@@ -180,9 +180,12 @@ fun Line(
 
 /** A small button that sits in a row or beside a title. */
 @Composable
-fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) = Text(
-    text,
-    modifier.clip(Capsule()).background(LocalPalette.current.fill).tap(onClick = onClick)
-        .padding(horizontal = 14.dp, vertical = 8.dp),
-    Type.subheadStrong,
-)
+fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, prominent: Boolean = false) {
+    val palette = LocalPalette.current
+    Text(
+        text,
+        modifier.clip(Capsule()).background(if (prominent) palette.lamp else palette.fill).tap(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        Type.subheadStrong, if (prominent) palette.onLamp else palette.ink,
+    )
+}

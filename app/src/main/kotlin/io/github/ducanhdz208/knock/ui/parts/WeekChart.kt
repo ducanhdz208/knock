@@ -1,7 +1,9 @@
 package io.github.ducanhdz208.knock.ui.parts
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.ducanhdz208.knock.ui.theme.LocalPalette
@@ -33,7 +36,7 @@ import io.github.ducanhdz208.knock.ui.theme.Type
 import java.time.LocalDate
 import java.time.format.TextStyle
 
-/** Minutes per day as columns, the last one being today. A tap on a day shows its number. */
+/** Minutes per day as columns, the last one being today. A tap on a day lights it up and shows its number. */
 @Composable
 fun WeekChart(days: List<Pair<LocalDate, Int>>, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
@@ -46,10 +49,14 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, modifier: Modifier = Modifier) {
 
     Row(modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
         days.forEachIndexed { index, (day, minutes) ->
+            val lit by animateColorAsState(if (index == picked) palette.lampMark else palette.faint, tween(180), label = "bar")
             val label = day.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + ", " + context.duration(minutes)
             Column(
                 Modifier.weight(1f)
-                    .clearAndSetSemantics { contentDescription = label }
+                    .clearAndSetSemantics {
+                        contentDescription = label
+                        selected = index == picked
+                    }
                     .clickable(interactionSource = null, indication = null) { picked = index },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -65,13 +72,13 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, modifier: Modifier = Modifier) {
                     Box(
                         Modifier.width(22.dp).height((92 * share).coerceAtLeast(if (minutes > 0) 3f else 0f).dp)
                             .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                            .background(if (index == days.lastIndex) palette.lampMark else palette.faint),
+                            .background(lit),
                     )
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
                 Text(
                     day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), Modifier.padding(top = 6.dp),
-                    Type.caption, if (index == days.lastIndex) palette.ink else palette.secondary, maxLines = 1,
+                    Type.caption, if (index == picked) palette.ink else palette.secondary, maxLines = 1,
                 )
             }
         }

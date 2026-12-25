@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +27,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kyant.shapes.RoundedRectangle
 import io.github.ducanhdz208.knock.R
@@ -77,7 +81,12 @@ fun TodayScreen(
     val now by rememberNow(1000)
     val used = rememberUsedToday()
     // An app that was uninstalled keeps its rule, in case it comes back, but has no door to show.
-    val doors = remember(settings.doors) { settings.doors.filter { context.knock.apps.isInstalled(it.packageName) } }
+    // An app that is just being updated is gone for a moment, so this looks again on each return.
+    var returns by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { returns++ }
+    val doors = remember(settings.doors, returns) {
+        settings.doors.filter { context.knock.apps.isInstalled(it.packageName) }
+    }
     val total = doors.sumOf { used[it.packageName] ?: 0 }
 
     Text(stringResource(R.string.tab_today), Modifier.semantics { heading() }, Type.largeTitle)

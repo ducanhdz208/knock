@@ -56,6 +56,7 @@ import io.github.ducanhdz208.knock.ui.keeper.CloudPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperScreen
 import io.github.ducanhdz208.knock.ui.keeper.LanguagePage
+import io.github.ducanhdz208.knock.ui.keeper.NightSheet
 import io.github.ducanhdz208.knock.ui.keeper.PrivacyPage
 import io.github.ducanhdz208.knock.ui.keeper.UpdatesPage
 import io.github.ducanhdz208.knock.ui.parts.Icon
@@ -88,6 +89,8 @@ fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var over by rememberSaveable { mutableStateOf(Over.NOTHING) }
     var door by remember { mutableStateOf<Door?>(null) }
+    var night by remember { mutableStateOf(settings.night) } // as the wheels show it
+    var nightEnd by remember { mutableStateOf<Boolean?>(null) } // true while its start is set, false for its end
     LaunchedEffect(updatesWanted) {
         if (updatesWanted) {
             over = Over.UPDATES
@@ -117,6 +120,10 @@ fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
             else -> KeeperScreen(
                 !allowed.enough, remember(over) { Cloud.entries.filterTo(HashSet()) { context.knock.secret(it).exists() } },
                 ::change,
+                { atStart ->
+                    night = settings.night
+                    nightEnd = atStart
+                },
             ) { page ->
                 over = when (page) {
                     KeeperPage.CLAUDE -> Over.CLAUDE
@@ -146,8 +153,8 @@ fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
         val back = { over = Over.NOTHING }
         when (page) {
             Over.NOTHING -> Unit
-            Over.ADD -> AddDoorsPage(back) { doors ->
-                doors.forEach(house::putDoor)
+            Over.ADD -> AddDoorsPage(setup = false, back) { picked ->
+                picked.forEach { house.putDoor(Door(it)) }
                 back()
             }
             Over.KNOCKS -> KnocksPage(back)
@@ -160,6 +167,13 @@ fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
             Over.ABOUT -> AboutPage(back)
         }
     }
+
+    // What the wheels show counts, however the sheet is closed. It is one change, so it takes one knock at most.
+    val keepNight = {
+        nightEnd = null
+        if (night != house.settings.value.night) change(house.settings.value.copy(night = night))
+    }
+    Sheet(nightEnd, stringResource(R.string.night), keepNight) { atStart -> NightSheet(night, atStart, { night = it }, keepNight) }
 
     val used = rememberUsedToday()
     Sheet(door, door?.let { rememberAppName(it.packageName) }.orEmpty(), { door = null }) { opened ->
