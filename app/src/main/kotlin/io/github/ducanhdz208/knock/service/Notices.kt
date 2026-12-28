@@ -3,6 +3,7 @@ package io.github.ducanhdz208.knock.service
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -21,7 +22,7 @@ import io.github.ducanhdz208.knock.core.phaseAt
 import io.github.ducanhdz208.knock.knock
 import io.github.ducanhdz208.knock.ui.parts.clock
 
-/** The timer notification of a focus session, and the calls to break and to work. */
+/** Everything Knock says in notifications: the timer of a focus session, its calls, and what it needs. */
 object Notices {
 
     private const val TIMER = "timer"
@@ -30,6 +31,9 @@ object Notices {
     private const val TURN_ID = 2
     private const val UPDATES = "updates"
     private const val UPDATE_ID = 3
+    private const val WATCH = "watch"
+    const val WATCH_ID = 4
+    private const val NEEDS_ID = 5
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -40,9 +44,37 @@ object Notices {
             NotificationChannel(TURNS, context.getString(R.string.channel_turns), NotificationManager.IMPORTANCE_HIGH),
         )
         manager.createNotificationChannel(
+            NotificationChannel(WATCH, context.getString(R.string.channel_watch), NotificationManager.IMPORTANCE_LOW)
+                .apply { setShowBadge(false) },
+        )
+        manager.createNotificationChannel(
             NotificationChannel(UPDATES, context.getString(R.string.updates), NotificationManager.IMPORTANCE_DEFAULT),
         )
     }
+
+    /** Stands for as long as the doors are watched. Android asks for that. */
+    fun watching(context: Context): Notification =
+        build(context, WATCH, context.getString(R.string.watching), context.getString(R.string.watching_text))
+            .setOngoing(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
+
+    /** The doors stand open until the person allows something. */
+    fun needsPermission(context: Context) {
+        val open = PendingIntent.getActivity(
+            context, NEEDS_ID, MainActivity.aboutPermissions(context),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        show(
+            context, NEEDS_ID,
+            build(context, UPDATES, context.getString(R.string.needs_title), context.getString(R.string.needs_text))
+                .setContentIntent(open).setAutoCancel(true),
+        )
+    }
+
+    fun hideNeedsPermission(context: Context) = NotificationManagerCompat.from(context).cancel(NEEDS_ID)
 
     /** A new version waits for a tap: on Android's own question, or on the page about updates. */
     fun updateReady(context: Context, version: String, install: Intent?) {

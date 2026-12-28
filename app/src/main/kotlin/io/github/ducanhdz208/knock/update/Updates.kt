@@ -11,6 +11,7 @@ import android.util.Log
 import io.github.ducanhdz208.knock.BuildConfig
 import io.github.ducanhdz208.knock.data.JsonStore
 import io.github.ducanhdz208.knock.knock
+import io.github.ducanhdz208.knock.service.DoorService
 import io.github.ducanhdz208.knock.service.Notices
 import io.github.ducanhdz208.knock.ui.gate.GateActivity
 import io.github.ducanhdz208.knock.ui.gate.GateWindow
@@ -219,5 +220,9 @@ class ReplacedReceiver : BroadcastReceiver() {
         // The app closed under the finger of somebody who asked for this. Tell them that it is done.
         if (memory.value.wanted == BuildConfig.VERSION_NAME) Notices.updated(context, BuildConfig.VERSION_NAME)
         memory.update { it.copy(wanted = "", toldAbout = "") }
+        // Up to 1.3.2 the doors were watched by an accessibility service, which needed other permissions.
+        val hasDoors = context.knock.house.settings.value.doors.isNotEmpty()
+        if (hasDoors && !DoorService.mayStandInFront(context)) Notices.needsPermission(context)
+        DoorService.start(context)
     }
 }

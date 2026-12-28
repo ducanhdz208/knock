@@ -8,6 +8,8 @@ import io.github.ducanhdz208.knock.data.InstalledApps
 import io.github.ducanhdz208.knock.data.Secret
 import io.github.ducanhdz208.knock.data.UsageReader
 import io.github.ducanhdz208.knock.keeper.Cloud
+import io.github.ducanhdz208.knock.service.DoorCheck
+import io.github.ducanhdz208.knock.service.DoorService
 import io.github.ducanhdz208.knock.service.FocusAlarm
 import io.github.ducanhdz208.knock.service.Notices
 import io.github.ducanhdz208.knock.update.UpdateJob
@@ -49,6 +51,12 @@ class KnockApp : Application() {
         // The focus timer follows the session wherever it is started, ended or restored.
         scope.launch {
             house.doorway.state.map { it.focus }.distinctUntilChanged().collect { FocusAlarm.follow(this@KnockApp, it) }
+        }
+        scope.launch {
+            house.settings.state.map { it.doors.isNotEmpty() }.distinctUntilChanged().collect { hasDoors ->
+                DoorCheck.follow(this@KnockApp, hasDoors)
+                DoorService.start(this@KnockApp)
+            }
         }
         scope.launch {
             house.settings.state.map { it.autoUpdate }.distinctUntilChanged().collect { UpdateJob.follow(this@KnockApp, it) }

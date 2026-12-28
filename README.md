@@ -21,8 +21,8 @@ An Android app (13 and up) in Kotlin and Jetpack Compose, with Liquid Glass cont
 
 ## Privacy
 
-Knock's accessibility service learns which app opened and nothing else: reading the screen is switched off in
-[`door_service.xml`](app/src/main/res/xml/door_service.xml). Screen time and the log stay on the phone. If Claude
+Knock learns from Android's usage log which app opened, and nothing else. It has no way to read the screen: since 1.4.0 it
+uses no accessibility service, because some banking apps refuse to run next to one. Screen time and the log stay on the phone. If Claude
 or Gemini decides, it gets your words, the app's name, why its door is shut, the time, how often it opened today,
 what you wrote about yourself, and the keeper's settings.
 
@@ -65,7 +65,7 @@ there, at night or when the person taps Update. Android accepts it only if it is
 | `core/` | The house rules as plain Kotlin: when a door is open or shut. No Android, easy to test. |
 | `keeper/` | The three judges, what they are told, their limits and the keeper's lines. |
 | `data/` | Settings, log, usage times, icons, and the locked-away API key. |
-| `service/` | `DoorService` notices which app opens and shows the gate. Also the timer and its notifications. |
+| `service/` | `DoorService` notices which app opens and shows the gate, for as long as there are doors. Also the timer and the notifications. |
 | `update/` | Finds new versions on GitHub, checks them and hands them to Android. |
 | `ui/` | The screens. `ui/parts/Eye.kt` draws the keeper; `ui/glass/` holds the glass controls. |
 
@@ -74,7 +74,11 @@ has the last word on how long a visit may be, whatever the judge says.
 
 The gate is a screen of its own, `GateActivity`. Some phones, such as Xiaomi's, keep apps from opening a screen from the
 background. There [`GateWindow.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/ui/gate/GateWindow.kt) shows the same
-gate as a window of the accessibility service, and the home screen takes the place of the app behind it.
+gate as a window over other apps, and the home screen takes the place of the app behind it.
+
+`DoorService` is a foreground service that reads the usage log about three times a second while the screen is on. Some makers end
+such services to save power. [`Permissions.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/ui/setup/Permissions.kt) tells
+people with an OPPO, realme, OnePlus, vivo or Xiaomi phone where to allow it, and `DoorCheck` starts it again every 15 minutes.
 
 To let another company's model decide, add it to `Cloud` in
 [`Cloud.kt`](app/src/main/kotlin/io/github/ducanhdz208/knock/keeper/Cloud.kt) and write its judge.

@@ -78,9 +78,12 @@ import io.github.ducanhdz208.knock.ui.today.rememberUsedToday
 /** A page that lies over the tabs. */
 private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT }
 
-/** [updatesWanted]: a notification about a new version was tapped. */
+/** A page that a notification leads to. */
+enum class Wanted { UPDATES, PERMISSIONS }
+
+/** [wanted]: a notification about this page was tapped. */
 @Composable
-fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
+fun MainScreen(wanted: Wanted?, onWantedShown: () -> Unit) {
     val context = LocalContext.current
     val house = context.knock.house
     val palette = LocalPalette.current
@@ -91,11 +94,12 @@ fun MainScreen(updatesWanted: Boolean, onUpdatesShown: () -> Unit) {
     var door by remember { mutableStateOf<Door?>(null) }
     var night by remember { mutableStateOf(settings.night) } // as the wheels show it
     var nightEnd by remember { mutableStateOf<Boolean?>(null) } // true while its start is set, false for its end
-    LaunchedEffect(updatesWanted) {
-        if (updatesWanted) {
-            over = Over.UPDATES
-            onUpdatesShown()
+    LaunchedEffect(wanted) {
+        over = when (wanted ?: return@LaunchedEffect) {
+            Wanted.UPDATES -> Over.UPDATES
+            Wanted.PERMISSIONS -> Over.PERMISSIONS
         }
+        onWantedShown()
     }
     LaunchedEffect(settings.autoUpdate) { if (settings.autoUpdate) context.knock.updates.lookIfDue() }
 

@@ -53,6 +53,41 @@ class UsageReader(private val context: Context) {
         }
         return last
     }
+
+    /** The app that came to the front since the last time this was asked, or null if none did. */
+    fun newInFront(arrivals: Arrivals, now: Long = System.currentTimeMillis()): String? {
+        val events = manager?.queryEvents(arrivals.readFrom(now), now) ?: return null
+        val event = UsageEvents.Event()
+        var last: String? = null
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED && arrivals.isNew(event.timeStamp)) {
+                last = event.packageName
+            }
+        }
+        return last
+    }
+}
+
+/** Remembers how far the usage log has been read, for somebody who reads it over and over. */
+class Arrivals(since: Long) {
+    private var seen = since
+
+    /** Where to begin reading. It goes back a little, because Android may write an arrival down late. */
+    fun readFrom(now: Long): Long {
+        if (now < seen) seen = now // the clock was set back
+        return maxOf(seen, now - REACH)
+    }
+
+    fun isNew(at: Long): Boolean {
+        if (at <= seen) return false
+        seen = at
+        return true
+    }
+
+    private companion object {
+        const val REACH = 10_000L
+    }
 }
 
 /**

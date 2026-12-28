@@ -1,6 +1,6 @@
 package io.github.ducanhdz208.knock.ui.gate
 
-import android.accessibilityservice.AccessibilityService
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Insets
@@ -38,14 +38,14 @@ import io.github.ducanhdz208.knock.ui.theme.KnockTheme
 import kotlin.math.abs
 
 /**
- * The gate as a window of the door service.
+ * The gate as a window over other apps.
  *
  * Some phones keep apps from opening a screen from the background, and drop [GateActivity] without
  * a word. A window like this one they allow. It stops nothing behind it, though. So as soon as it
  * hides the app, the home screen takes the app's place, and the app comes back when the door opens.
  */
 class GateWindow(
-    private val service: AccessibilityService,
+    private val context: Context,
     val target: String,
     why: Why,
     private val goHome: () -> Unit,
@@ -53,13 +53,13 @@ class GateWindow(
     private val onGone: (wentIn: Boolean) -> Unit,
 ) : SavedStateRegistryOwner, OnBackPressedDispatcherOwner {
 
-    private val windows = service.getSystemService(WindowManager::class.java)
-    private val audio = service.getSystemService(AudioManager::class.java)
+    private val windows = context.getSystemService(WindowManager::class.java)
+    private val audio = context.getSystemService(AudioManager::class.java)
 
     // What an activity would bring along for the screen inside it.
     private val models = ViewModelStore()
     private val model = ViewModelProvider(
-        models, viewModelFactory { initializer { GateModel(service.knock, target, why) } },
+        models, viewModelFactory { initializer { GateModel(context.knock, target, why) } },
     )[GateModel::class]
     private val stages = LifecycleRegistry(this)
     private val saved = SavedStateRegistryController.create(this)
@@ -80,7 +80,7 @@ class GateWindow(
         view.setViewTreeSavedStateRegistryOwner(this)
         view.setViewTreeOnBackPressedDispatcherOwner(this)
         view.addView(
-            ComposeView(service).apply {
+            ComposeView(context).apply {
                 setContent {
                     KnockTheme {
                         BackHandler { leave() }
@@ -102,7 +102,7 @@ class GateWindow(
         stages.currentState = Lifecycle.State.RESUMED
         isShowing = true
         // This window lies above everything, a ringing phone included.
-        audio.addOnModeChangedListener(service.mainExecutor, calls)
+        audio.addOnModeChangedListener(context.mainExecutor, calls)
     }
 
     private fun sendAppHome() {
@@ -163,12 +163,12 @@ class GateWindow(
         val buttons = screen.windowInsets.getInsets(WindowInsets.Type.tappableElement()).bottom
         return LayoutParams(
             LayoutParams.MATCH_PARENT, screen.bounds.height() - buttons,
-            LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            LayoutParams.TYPE_APPLICATION_OVERLAY,
             // Watching outside also makes it leave the touches there to others.
             LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            title = service.getString(R.string.app_name)
+            title = context.getString(R.string.app_name)
             gravity = Gravity.TOP
             fitInsetsTypes = 0
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -178,7 +178,7 @@ class GateWindow(
     }
 
     /** Holds the screen and does what a phone does by itself for an activity. */
-    private inner class Frame : FrameLayout(service) {
+    private inner class Frame : FrameLayout(context) {
 
         private var startX = 0f
         private var startY = 0f
