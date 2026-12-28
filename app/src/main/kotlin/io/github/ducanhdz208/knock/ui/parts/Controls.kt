@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.parts
 
+import io.github.ducanhdz208.knock.ui.theme.ground
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -60,7 +61,7 @@ fun Modifier.clickableRound(enabled: Boolean = true, label: String, onClick: () 
 
 /** What lies behind the glass thumb of a switch or slider that sits on a card. */
 @Composable
-fun rememberCardBackdrop(color: Color = LocalPalette.current.card): Backdrop = rememberCanvasBackdrop { drawRect(color) }
+fun rememberCardBackdrop(color: Color = LocalPalette.current.cardSolid): Backdrop = rememberCanvasBackdrop { drawRect(color) }
 
 /** Two to four choices in one capsule. */
 @Composable
@@ -85,7 +86,7 @@ fun Segments(
         val at by animateDpAsState(width * selected, spring(0.82f, 520f), label = "segment")
         Box(
             Modifier.offset(x = at).size(width, height - 6.dp).shadow(3.dp, Capsule(), ambientColor = Color(0x40000000))
-                .clip(Capsule()).background(if (palette.dark) Color(0xFF636366) else Color.White),
+                .clip(Capsule()).background(if (!palette.dark) Color.White else if (palette.glows) palette.faint else Color(0xFF636366)),
         )
         Row(Modifier.fillMaxSize().selectableGroup()) {
             repeat(count) { index ->
@@ -103,7 +104,7 @@ fun Segments(
 /** Blurs and fades what scrolls up under the status bar and the floating buttons. */
 @Composable
 fun TopEdge(backdrop: Backdrop, modifier: Modifier = Modifier, below: Int = 14) {
-    val ground = LocalPalette.current.ground
+    val palette = LocalPalette.current
     val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(
         modifier.fillMaxWidth().height(status + below.dp).drawPlainBackdrop(
@@ -112,7 +113,7 @@ fun TopEdge(backdrop: Backdrop, modifier: Modifier = Modifier, below: Int = 14) 
                 blur(6.dp.toPx())
                 runtimeShaderEffect("EdgeFade", EDGE_FADE, "content") {
                     setFloatUniform("size", size.width, size.height)
-                    setColorUniform("tint", ground)
+                    setColorUniform("tint", palette.sky)
                 }
             },
         ),
@@ -140,7 +141,7 @@ fun Page(
     val backdrop = rememberLayerBackdrop()
     val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(Modifier.fillMaxSize().background(palette.ground)) {
-        Box(Modifier.fillMaxSize().layerBackdrop(backdrop).background(palette.ground), Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().layerBackdrop(backdrop).ground(palette), Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxSize()
                     .then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier)
@@ -164,11 +165,10 @@ fun Page(
 @Composable
 fun RoundGlass(
     icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, backdrop: Backdrop, onClick: () -> Unit,
-    modifier: Modifier = Modifier, tint: Color = Color.Unspecified, ink: Color = Color.Unspecified,
+    modifier: Modifier = Modifier, ink: Color = Color.Unspecified,
 ) {
     LiquidButton(
         onClick, backdrop, modifier.size(48.dp).semantics { contentDescription = label }, height = 48.dp, padding = 0.dp,
-        tint = tint,
     ) { Icon(icon, 22.dp, ink) }
 }
 

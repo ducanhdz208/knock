@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.setup
 
+import io.github.ducanhdz208.knock.ui.theme.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -116,7 +117,7 @@ private fun Frame(
     val palette = LocalPalette.current
     val backdrop = rememberLayerBackdrop()
     Box(Modifier.fillMaxSize().background(palette.ground), Alignment.BottomCenter) {
-        Box(Modifier.fillMaxSize().layerBackdrop(backdrop).background(palette.ground), Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().layerBackdrop(backdrop).ground(palette), Alignment.TopCenter) {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding(), Alignment.TopCenter) {
                 val height = maxHeight
                 Column(
@@ -130,7 +131,7 @@ private fun Frame(
         LiquidButton(
             onButton, backdrop,
             Modifier.widthIn(max = 520.dp).fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 14.dp),
-            height = 54.dp, tint = if (prominent) palette.lamp else Color.Unspecified,
+            height = 54.dp, lit = prominent,
         ) { Text(button, style = Type.headline, color = if (prominent) palette.onLamp else palette.ink) }
     }
 }

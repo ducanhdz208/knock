@@ -99,7 +99,7 @@ fun FocusScreen(backdrop: Backdrop) {
                             },
                         )
                     },
-                    backdrop, Modifier.fillMaxWidth(), height = 54.dp, tint = palette.lamp,
+                    backdrop, Modifier.fillMaxWidth(), height = 54.dp, lit = true,
                 ) { Text(stringResource(R.string.focus_start), style = Type.headline, color = palette.onLamp) }
                 Text(
                     stringResource(R.string.focus_idle), style = Type.footnote, color = palette.secondary,

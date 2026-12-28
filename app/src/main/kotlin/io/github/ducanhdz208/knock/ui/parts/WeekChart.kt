@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.parts
 
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -49,7 +50,7 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, modifier: Modifier = Modifier) {
 
     Row(modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
         days.forEachIndexed { index, (day, minutes) ->
-            val lit by animateColorAsState(if (index == picked) palette.lampMark else palette.faint, tween(180), label = "bar")
+            val lit by animateColorAsState(if (index == picked) palette.marks.last() else palette.faint, tween(180), label = "bar")
             val label = day.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + ", " + context.duration(minutes)
             Column(
                 Modifier.weight(1f)
@@ -72,7 +73,7 @@ fun WeekChart(days: List<Pair<LocalDate, Int>>, modifier: Modifier = Modifier) {
                     Box(
                         Modifier.width(22.dp).height((92 * share).coerceAtLeast(if (minutes > 0) 3f else 0f).dp)
                             .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                            .background(lit),
+                            .background(if (index == picked) palette.barBrush else SolidColor(lit)),
                     )
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))

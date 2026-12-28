@@ -28,8 +28,8 @@ android {
         applicationId = "io.github.ducanhdz208.knock"
         minSdk = 33 // Liquid Glass bends light with AGSL shaders, which need Android 13.
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.4.0"
+        versionCode = 8
+        versionName = "1.5.0"
         androidResources.localeFilters += listOf("en", "vi")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

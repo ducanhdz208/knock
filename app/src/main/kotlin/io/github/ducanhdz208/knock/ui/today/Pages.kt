@@ -95,7 +95,7 @@ fun AddDoorsPage(setup: Boolean, onBack: () -> Unit, onDone: (packageNames: List
                 if (picked.isNotEmpty()) {
                     LiquidButton(
                         { onDone(picked) }, backdrop, Modifier.fillMaxWidth(), height = 54.dp,
-                        tint = palette.lamp,
+                        lit = true,
                     ) {
                         Text(
                             pluralStringResource(R.plurals.add_button, picked.size, picked.size), style = Type.headline,
@@ -171,7 +171,7 @@ private fun AppRow(app: InstalledApp, on: Boolean, hasDoor: Boolean, modifier: M
             Text(stringResource(R.string.add_has_door), style = Type.subhead, color = palette.secondary)
         } else {
             Box(
-                Modifier.size(26.dp).clip(CircleShape).background(if (on) palette.lamp else palette.fill), Alignment.Center,
+                Modifier.size(26.dp).clip(CircleShape).background(if (on) palette.lampBrush else SolidColor(palette.fill)), Alignment.Center,
             ) { if (on) Icon(Icons.Check, 16.dp, palette.onLamp) }
         }
     }

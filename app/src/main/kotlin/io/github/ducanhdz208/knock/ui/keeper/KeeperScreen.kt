@@ -68,7 +68,7 @@ import io.github.ducanhdz208.knock.update.UpdateState
 import kotlin.math.roundToInt
 
 enum class KeeperPage {
-    CLAUDE, GEMINI, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT;
+    CLAUDE, GEMINI, LOOK, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT;
 
     companion object {
         fun of(cloud: Cloud) = when (cloud) {
@@ -177,6 +177,11 @@ fun KeeperScreen(
     }
 
     Card(Modifier.padding(top = 28.dp)) {
+        Line(
+            stringResource(R.string.look), icon = Icons.Colours, onClick = { onPage(KeeperPage.LOOK) }, chevron = true,
+            value = stringResource(settings.look.title),
+        )
+        Divider(54.dp)
         Line(
             stringResource(R.string.language), icon = Icons.Globe, onClick = { onPage(KeeperPage.LANGUAGE) }, chevron = true,
             value = AppLanguage.chosen(LocalContext.current).title(),

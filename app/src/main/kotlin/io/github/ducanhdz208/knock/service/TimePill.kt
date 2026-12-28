@@ -1,5 +1,8 @@
 package io.github.ducanhdz208.knock.service
 
+import androidx.compose.ui.graphics.toArgb
+import io.github.ducanhdz208.knock.knock
+import io.github.ducanhdz208.knock.ui.theme.paletteOf
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -83,6 +86,7 @@ class TimePill(private val context: Context) {
             textSize = 15 * resources.configuration.fontScale.coerceAtMost(1.3f) * density
             typeface = Typeface.create(context.resources.getFont(R.font.inter), 600, false)
         }
+        private val light = paletteOf(context.knock.house.settings.value.look, dark = true).lampMark.toArgb()
         private val oval = RectF()
 
         private fun label(): String {
@@ -114,7 +118,7 @@ class TimePill(private val context: Context) {
             oval.set(cx - radius, cy - radius, cx + radius, cy + radius)
             ring.color = 0x40FFFFFF
             canvas.drawOval(oval, ring)
-            ring.color = 0xFFFFB524.toInt()
+            ring.color = light
             val left = ((end - System.currentTimeMillis()) / MINUTE.toFloat()).coerceIn(0f, 1f)
             canvas.drawArc(oval, -90f, 360f * left, false, ring)
             canvas.drawText(label(), 38 * density, cy - (words.ascent() + words.descent()) / 2, words)

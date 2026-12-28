@@ -7,6 +7,7 @@ import io.github.ducanhdz208.knock.core.Brain
 import io.github.ducanhdz208.knock.core.Door
 import io.github.ducanhdz208.knock.core.Doorway
 import io.github.ducanhdz208.knock.core.Focus
+import io.github.ducanhdz208.knock.core.Look
 import io.github.ducanhdz208.knock.core.MINUTE
 import io.github.ducanhdz208.knock.core.Night
 import io.github.ducanhdz208.knock.core.Rule
@@ -50,6 +51,7 @@ class TestReceiver : BroadcastReceiver() {
         }
         text("server")?.let { debugServer = it }
         text("dropping")?.let { debugDropping = Dropping.valueOf(it) }
+        text("look")?.let { l -> house.settings.update { it.copy(look = Look.valueOf(l)) } }
         text("maker")?.let { debugMaker = it }
         text("brain")?.let { b -> house.settings.update { it.copy(brain = Brain.valueOf(b)) } }
         text("model")?.let { m -> house.settings.update { it.withModel(it.brain, m) } }

@@ -84,7 +84,7 @@ fun <T : Any> Sheet(item: T?, title: String, onDismiss: () -> Unit, content: @Co
                 .widthIn(max = 520.dp).fillMaxWidth()
                 .onSizeChanged { height = it.height.toFloat() }
                 .graphicsLayer { translationY = hidden.value * (height + 120f) }
-                .clip(RoundedRectangle(38.dp)).background(if (palette.dark) palette.card else palette.ground)
+                .clip(RoundedRectangle(38.dp)).background(palette.sheet)
                 .pointerInput(Unit) { detectTapGestures { } } // taps on the card stay on the card
                 .semantics { paneTitle = title }
                 .draggable(

@@ -38,6 +38,10 @@ data class Night(
 @Serializable
 enum class Brain { PHONE, CLAUDE, GEMINI }
 
+/** The colours of the app. */
+@Serializable
+enum class Look { LAMP, DUSK, SEA, AURORA }
+
 /** Everything the person chose. */
 @Serializable
 data class Settings(
@@ -52,6 +56,7 @@ data class Settings(
     val focusMinutes: Int = 25,
     val focusInRounds: Boolean = false,
     val autoUpdate: Boolean = true,
+    val look: Look = Look.LAMP,
 ) {
     fun door(packageName: String): Door? = doors.firstOrNull { it.packageName == packageName }
 

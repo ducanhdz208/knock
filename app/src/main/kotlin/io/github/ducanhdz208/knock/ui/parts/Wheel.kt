@@ -184,7 +184,7 @@ fun Wheels(vararg wheels: WheelState, modifier: Modifier = Modifier, content: @C
     val numbers = rememberLayerBackdrop()
     val row = rowHeight()
     Box(modifier.fillMaxWidth().height(row * 2 * RADIUS), Alignment.Center) {
-        Box(Modifier.fillMaxSize().layerBackdrop(numbers).background(palette.card), Alignment.Center) {
+        Box(Modifier.fillMaxSize().layerBackdrop(numbers).background(palette.cardSolid), Alignment.Center) {
             Row(
                 Modifier.width(96.dp * wheels.size).fillMaxHeight(), Arrangement.Center, Alignment.CenterVertically, content = content,
             )

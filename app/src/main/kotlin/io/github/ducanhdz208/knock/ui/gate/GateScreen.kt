@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.gate
 
+import io.github.ducanhdz208.knock.ui.theme.ground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -268,12 +269,12 @@ fun GateScreen(
 private fun GateBackground(model: GateModel, modifier: Modifier) {
     val palette = LocalPalette.current
     val icon = rememberAppIcon(model.target)
-    Box(modifier.fillMaxSize().background(palette.ground)) {
+    Box(modifier.fillMaxSize().ground(palette)) {
         if (icon != null && model.why != Why.RULES) {
             Image(
                 icon, null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.5f; scaleY = 1.5f }
-                    .blur(120.dp).alpha(if (palette.dark) 0.30f else 0.15f),
+                    .blur(120.dp).alpha((if (palette.dark) 0.30f else 0.15f) * if (palette.glows) 0.5f else 1f),
             )
         }
     }
@@ -377,7 +378,7 @@ private fun MainAction(state: GateState, model: GateModel, now: Long, backdrop: 
     }
     LiquidButton(
         onGoIn, backdrop, Modifier.fillMaxWidth(), enabled = open, height = 54.dp,
-        tint = if (open) palette.lamp else Color.Unspecified,
+        lit = open,
     ) { Text(text, style = Type.headline, color = if (open) palette.onLamp else palette.secondary) }
 }
 
@@ -438,7 +439,7 @@ private fun ReasonField(
             val ready = text.isNotBlank() && !busy
             val label = stringResource(R.string.gate_send)
             Box(
-                Modifier.size(40.dp).clip(Capsule()).background(if (ready) palette.lamp else palette.fill)
+                Modifier.size(40.dp).clip(Capsule()).background(if (ready) palette.lampBrush else SolidColor(palette.fill))
                     .clickableRound(ready, label) { send(text) },
                 Alignment.Center,
             ) { Icon(Icons.ArrowUp, 20.dp, if (ready) palette.onLamp else palette.secondary) }

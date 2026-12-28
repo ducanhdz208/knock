@@ -116,7 +116,7 @@ fun UpdatesPage(onBack: () -> Unit) {
             }
             LiquidButton(
                 { updates.installNow(release) }, rememberCardBackdrop(palette.ground), Modifier.fillMaxWidth().padding(bottom = 26.dp),
-                height = 54.dp, tint = palette.lamp,
+                height = 54.dp, lit = true,
             ) { Text(stringResource(R.string.update_button), style = Type.headline, color = palette.onLamp) }
         }
 

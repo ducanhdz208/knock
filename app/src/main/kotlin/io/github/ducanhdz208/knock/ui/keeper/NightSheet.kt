@@ -88,8 +88,8 @@ fun NightSheet(night: Night, atStart: Boolean, onChange: (Night) -> Unit, onDone
             }
         }
         LiquidButton(
-            onDone, rememberCardBackdrop(if (palette.dark) palette.card else palette.ground), Modifier.fillMaxWidth(),
-            height = 54.dp, tint = palette.lamp,
+            onDone, rememberCardBackdrop(palette.sheet), Modifier.fillMaxWidth(),
+            height = 54.dp, lit = true,
         ) { Text(stringResource(R.string.done), style = Type.headline, color = palette.onLamp) }
     }
 }

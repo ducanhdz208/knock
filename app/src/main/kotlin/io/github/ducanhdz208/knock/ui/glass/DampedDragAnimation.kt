@@ -1,7 +1,8 @@
 /*
  * From the sample components of Backdrop, https://github.com/Kyant0/AndroidLiquidGlass
  * Copyright Kyant. Licensed under the Apache License, Version 2.0
- * (assets/licenses/Apache-2.0.txt). Changed for Knock: the clock and the frame wait come from Android and Compose.
+ * (assets/licenses/Apache-2.0.txt). Changed for Knock: the clock and the frame wait come from Android and Compose,
+ * and a new press keeps the end of the one before from letting go.
  */
 package io.github.ducanhdz208.knock.ui.glass
 
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.IntSize
 import android.os.SystemClock
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -29,9 +31,9 @@ class DampedDragAnimation(
     val visibilityThreshold: Float,
     val initialScale: Float,
     val pressedScale: Float,
-    val onDragStarted: DampedDragAnimation.(position: Offset) -> Unit,
-    val onDragStopped: DampedDragAnimation.() -> Unit,
-    val onDrag: DampedDragAnimation.(size: IntSize, dragAmount: Offset) -> Unit,
+    val onDragStarted: DampedDragAnimation.(position: Offset) -> Unit = {},
+    val onDragStopped: DampedDragAnimation.() -> Unit = {},
+    val onDrag: DampedDragAnimation.(size: IntSize, dragAmount: Offset) -> Unit = { _, _ -> },
 ) {
 
     private val valueAnimationSpec =
@@ -59,6 +61,7 @@ class DampedDragAnimation(
     private val mutatorMutex = MutatorMutex()
 
     private val velocityTracker = VelocityTracker()
+    private var lettingGo: Job? = null
 
     val value: Float get() = valueAnimation.value
     val progress: Float get() = (value - valueRange.start) / (valueRange.endInclusive - valueRange.start)
@@ -88,6 +91,7 @@ class DampedDragAnimation(
     }
 
     fun press() {
+        lettingGo?.cancel()
         velocityTracker.resetTracking()
         animationScope.launch {
             launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
@@ -97,7 +101,8 @@ class DampedDragAnimation(
     }
 
     fun release() {
-        animationScope.launch {
+        lettingGo?.cancel()
+        lettingGo = animationScope.launch {
             withFrameNanos { }
             if (value != targetValue) {
                 val threshold = (valueRange.endInclusive - valueRange.start) * 0.025f

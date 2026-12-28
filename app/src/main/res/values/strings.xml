@@ -204,6 +204,11 @@
     <string name="model_fastest">Fastest answers</string>
     <string name="model_better">Better judgement, a little slower</string>
     <string name="gemini_key_note">You get one at aistudio.google.com/apikey. With a free key, Google may use what you say here to improve its products, and people there may read it. The key is encrypted and stays on this phone.</string>
+    <string name="look">Colours</string>
+    <string name="look_lamp">Lamplight</string>
+    <string name="look_dusk">Dusk</string>
+    <string name="look_sea">Night sea</string>
+    <string name="look_aurora">Aurora</string>
     <string name="language">Language</string>
     <string name="language_phone">Same as the phone</string>
     <string name="language_note">%1$s answers in the language you write in.</string>

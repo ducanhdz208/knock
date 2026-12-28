@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui
 
+import io.github.ducanhdz208.knock.ui.theme.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.CubicBezierEasing
@@ -56,6 +57,7 @@ import io.github.ducanhdz208.knock.ui.keeper.CloudPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperPage
 import io.github.ducanhdz208.knock.ui.keeper.KeeperScreen
 import io.github.ducanhdz208.knock.ui.keeper.LanguagePage
+import io.github.ducanhdz208.knock.ui.keeper.LookPage
 import io.github.ducanhdz208.knock.ui.keeper.NightSheet
 import io.github.ducanhdz208.knock.ui.keeper.PrivacyPage
 import io.github.ducanhdz208.knock.ui.keeper.UpdatesPage
@@ -76,7 +78,7 @@ import io.github.ducanhdz208.knock.ui.today.TodayScreen
 import io.github.ducanhdz208.knock.ui.today.rememberUsedToday
 
 /** A page that lies over the tabs. */
-private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT }
+private enum class Over { NOTHING, ADD, KNOCKS, CLAUDE, GEMINI, LOOK, LANGUAGE, UPDATES, PERMISSIONS, PRIVACY, ABOUT }
 
 /** A page that a notification leads to. */
 enum class Wanted { UPDATES, PERMISSIONS }
@@ -132,6 +134,7 @@ fun MainScreen(wanted: Wanted?, onWantedShown: () -> Unit) {
                 over = when (page) {
                     KeeperPage.CLAUDE -> Over.CLAUDE
                     KeeperPage.GEMINI -> Over.GEMINI
+                    KeeperPage.LOOK -> Over.LOOK
                     KeeperPage.LANGUAGE -> Over.LANGUAGE
                     KeeperPage.UPDATES -> Over.UPDATES
                     KeeperPage.PERMISSIONS -> Over.PERMISSIONS
@@ -164,6 +167,7 @@ fun MainScreen(wanted: Wanted?, onWantedShown: () -> Unit) {
             Over.KNOCKS -> KnocksPage(back)
             Over.CLAUDE -> CloudPage(Cloud.CLAUDE, back)
             Over.GEMINI -> CloudPage(Cloud.GEMINI, back)
+            Over.LOOK -> LookPage(back)
             Over.LANGUAGE -> LanguagePage(back)
             Over.UPDATES -> UpdatesPage(back)
             Over.PERMISSIONS -> PermissionsPage(back)
@@ -216,7 +220,7 @@ private fun Tabs(
     val ground = com.kyant.backdrop.backdrops.rememberCanvasBackdrop { drawRect(palette.ground) }
 
     Box(Modifier.fillMaxSize().background(palette.ground)) {
-        Box(Modifier.fillMaxSize().layerBackdrop(page).background(palette.ground), Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().layerBackdrop(page).ground(palette), Alignment.TopCenter) {
             saved.SaveableStateProvider(tab) {
                 Column(
                     Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding().verticalScroll(rememberScrollState())

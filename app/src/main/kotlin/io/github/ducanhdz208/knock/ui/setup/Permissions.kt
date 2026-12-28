@@ -179,7 +179,7 @@ private fun Permission(icon: ImageVector, title: Int, detail: Int, on: Boolean, 
             Text(stringResource(detail), style = Type.footnote, color = palette.secondary)
         }
         if (on) {
-            Box(Modifier.size(26.dp).clip(CircleShape).background(palette.lamp), Alignment.Center) {
+            Box(Modifier.size(26.dp).clip(CircleShape).background(palette.lampBrush), Alignment.Center) {
                 Icon(Icons.Check, 16.dp, palette.onLamp)
             }
         } else {

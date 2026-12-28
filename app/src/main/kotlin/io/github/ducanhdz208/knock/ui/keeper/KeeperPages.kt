@@ -122,7 +122,7 @@ fun CloudPage(cloud: Cloud, onBack: () -> Unit) {
                     )
                     val ready = key.isNotEmpty() && !checking
                     Box(
-                        Modifier.clip(Capsule()).background(if (ready) palette.lamp else palette.fill)
+                        Modifier.clip(Capsule()).background(if (ready) palette.lampBrush else SolidColor(palette.fill))
                             .tap(enabled = ready) { check(key, settings.modelOf(cloud.brain)) }.padding(horizontal = 18.dp, vertical = 9.dp),
                     ) {
                         Text(

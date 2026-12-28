@@ -1,5 +1,8 @@
 package io.github.ducanhdz208.knock.ui.parts
 
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -38,15 +41,38 @@ import kotlinx.coroutines.withContext
 @Composable
 fun Ring(
     left: () -> Float, modifier: Modifier = Modifier, width: Dp = 5.dp,
-    color: Color = LocalPalette.current.lampMark, track: Color = LocalPalette.current.track,
+    track: Color = LocalPalette.current.track,
 ) {
-    Canvas(modifier) {
-        val stroke = Stroke(width.toPx(), cap = StrokeCap.Round)
-        val inset = width.toPx() / 2
-        val box = Size(size.width - 2 * inset, size.height - 2 * inset)
-        drawArc(track, 0f, 360f, false, Offset(inset, inset), box, style = Stroke(width.toPx()))
-        val sweep = 360f * left().coerceIn(0f, 1f)
-        if (sweep > 0.5f) drawArc(color, -90f, sweep, false, Offset(inset, inset), box, style = stroke)
+    Box(modifier) {
+        LitArc(width, 0.dp, { left().coerceIn(0f, 1f) }, Modifier.matchParentSize()) { at, box ->
+            drawArc(track, 0f, 360f, false, at, box, style = Stroke(width.toPx()))
+        }
+    }
+}
+
+/**
+ * The lit part of a ring that lies [inset] from the edge, over whatever [below] draws.
+ * In a look that glows, its light spills over the edges.
+ */
+@Composable
+fun LitArc(
+    width: Dp, inset: Dp, share: () -> Float, modifier: Modifier = Modifier, below: DrawScope.(at: Offset, box: Size) -> Unit,
+) {
+    val palette = LocalPalette.current
+    fun DrawScope.place(draw: DrawScope.(at: Offset, box: Size) -> Unit) {
+        val edge = inset.toPx() + width.toPx() / 2
+        draw(Offset(edge, edge), Size(size.width - 2 * edge, size.height - 2 * edge))
+    }
+    fun DrawScope.arc(alpha: Float) = place { at, box ->
+        val sweep = 360f * share()
+        if (sweep > 0.5f) drawArc(palette.markBrush, -90f, sweep, false, at, box, alpha, Stroke(width.toPx(), cap = StrokeCap.Round))
+    }
+    Box(modifier) {
+        Canvas(Modifier.matchParentSize()) { place(below) }
+        if (palette.glows) {
+            Canvas(Modifier.matchParentSize().blur(width * 0.7f + 3.dp, BlurredEdgeTreatment.Unbounded)) { arc(0.75f) }
+        }
+        Canvas(Modifier.matchParentSize()) { arc(1f) }
     }
 }
 

@@ -1,5 +1,7 @@
 package io.github.ducanhdz208.knock.service
 
+import androidx.compose.ui.graphics.toArgb
+import io.github.ducanhdz208.knock.ui.theme.paletteOf
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -126,7 +128,7 @@ object Notices {
         )
         return NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_eye)
-            .setColor(0xFFFFB524.toInt())
+            .setColor(paletteOf(context.knock.house.settings.value.look, dark = false).lampMark.toArgb())
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(open)

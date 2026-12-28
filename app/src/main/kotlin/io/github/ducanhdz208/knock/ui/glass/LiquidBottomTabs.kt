@@ -1,7 +1,8 @@
 /*
  * From the sample components of Backdrop, https://github.com/Kyant0/AndroidLiquidGlass
  * Copyright Kyant. Licensed under the Apache License, Version 2.0
- * (assets/licenses/Apache-2.0.txt). Changed for Knock: colours from the app's palette.
+ * (assets/licenses/Apache-2.0.txt). Changed for Knock: colours from the app's palette, the pill runs to
+ * a finger anywhere on the bar and not only to one that grabs it, and the bar is clearer.
  */
 package io.github.ducanhdz208.knock.ui.glass
 
@@ -32,13 +33,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
-import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -71,7 +72,7 @@ fun LiquidBottomTabs(
     val palette = LocalPalette.current
     val isLightTheme = !palette.dark
     val accentColor = palette.ink
-    val containerColor = palette.glass
+    val containerColor = palette.glass.copy(alpha = 0.42f)
 
     val tabsBackdrop = rememberLayerBackdrop()
 
@@ -106,28 +107,7 @@ fun LiquidBottomTabs(
                 valueRange = 0f..(tabsCount - 1).toFloat(),
                 visibilityThreshold = 0.001f,
                 initialScale = 1f,
-                pressedScale = 78f / 56f,
-                onDragStarted = {},
-                onDragStopped = {
-                    val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
-                    currentIndex = targetIndex
-                    animateToValue(targetIndex.toFloat())
-                    animationScope.launch {
-                        offsetAnimation.animateTo(
-                            0f,
-                            spring(1f, 300f, 0.5f)
-                        )
-                    }
-                },
-                onDrag = { _, dragAmount ->
-                    updateValue(
-                        (targetValue + dragAmount.x / tabWidth * if (isLtr) 1f else -1f)
-                            .fastCoerceIn(0f, (tabsCount - 1).toFloat())
-                    )
-                    animationScope.launch {
-                        offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x)
-                    }
-                }
+                pressedScale = 78f / 56f
             )
         }
         LaunchedEffect(selectedTabIndex) {
@@ -158,6 +138,35 @@ fun LiquidBottomTabs(
             )
         }
 
+        // The finger holds the pill: it runs to the tab that is touched, follows, and stays where it is let go.
+        val gestures = Modifier.pointerInput(dampedDragAnimation, constraints.maxWidth, tabsCount, isLtr) {
+            val places = TabPlaces(size.width.toFloat(), 4f.dp.toPx(), tabsCount, isLtr)
+            var from = 0f
+            var slides = false
+            fun letGo(index: Int) {
+                currentIndex = index
+                dampedDragAnimation.animateToValue(index.toFloat())
+                animationScope.launch { offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f)) }
+            }
+            inspectDragGestures(
+                onDragStart = { down ->
+                    from = down.position.x
+                    slides = false
+                    dampedDragAnimation.press()
+                    dampedDragAnimation.updateValue(places.tabAt(from).toFloat())
+                },
+                onDragEnd = { up -> letGo(places.tabAt(up.position.x)) },
+                // Android took the finger away, for example to go to the home screen. Nothing was chosen.
+                onDragCancel = { letGo(currentIndex) }
+            ) { change, dragAmount ->
+                if (abs(change.position.x - from) > viewConfiguration.touchSlop) slides = true
+                if (slides) {
+                    dampedDragAnimation.updateValue(places.pillAt(change.position.x))
+                    animationScope.launch { offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x) }
+                }
+            }
+        }
+
         Row(
             Modifier
                 .graphicsLayer {
@@ -168,8 +177,8 @@ fun LiquidBottomTabs(
                     shape = { Capsule() },
                     effects = {
                         vibrancy()
-                        blur(8f.dp.toPx())
-                        lens(24f.dp.toPx(), 24f.dp.toPx())
+                        blur(BAR_BLUR.dp.toPx())
+                        lens(24f.dp.toPx(), 28f.dp.toPx())
                     },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
@@ -206,7 +215,7 @@ fun LiquidBottomTabs(
                         effects = {
                             val progress = dampedDragAnimation.pressProgress
                             vibrancy()
-                            blur(8f.dp.toPx())
+                            blur(BAR_BLUR.dp.toPx())
                             lens(
                                 24f.dp.toPx() * progress,
                                 24f.dp.toPx() * progress
@@ -236,8 +245,6 @@ fun LiquidBottomTabs(
                         if (isLtr) dampedDragAnimation.value * tabWidth + panelOffset
                         else size.width - (dampedDragAnimation.value + 1f) * tabWidth + panelOffset
                 }
-                .then(interactiveHighlight.gestureModifier)
-                .then(dampedDragAnimation.modifier)
                 .drawBackdrop(
                     backdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop),
                     shape = { Capsule() },
@@ -284,5 +291,16 @@ fun LiquidBottomTabs(
                 .height(56f.dp)
                 .fillMaxWidth(1f / tabsCount)
         )
+
+        // Lies over everything, so that a touch counts wherever it lands. The tabs below still speak to TalkBack.
+        Box(
+            Modifier
+                .matchParentSize()
+                .then(interactiveHighlight.gestureModifier)
+                .then(gestures)
+        )
     }
 }
+
+/** Just enough for the names of the tabs to be read over a line of text. */
+private const val BAR_BLUR = 4f

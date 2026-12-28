@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.parts
 
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
@@ -184,7 +185,7 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, promi
     val palette = LocalPalette.current
     Text(
         text,
-        modifier.clip(Capsule()).background(if (prominent) palette.lamp else palette.fill).tap(onClick = onClick)
+        modifier.clip(Capsule()).background(if (prominent) palette.lampBrush else SolidColor(palette.fill)).tap(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         Type.subheadStrong, if (prominent) palette.onLamp else palette.ink,
     )

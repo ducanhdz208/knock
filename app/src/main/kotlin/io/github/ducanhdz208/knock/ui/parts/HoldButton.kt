@@ -47,7 +47,7 @@ fun HoldButton(text: String, modifier: Modifier = Modifier, onHeld: () -> Unit) 
         modifier.fillMaxWidth().heightIn(min = 54.dp)
             .graphicsLayer { val s = 1f - 0.02f * filled.value; scaleX = s; scaleY = s }
             .clip(Capsule()).background(palette.fill)
-            .drawBehind { drawRect(palette.lamp, size = Size(size.width * filled.value, size.height)) }
+            .drawBehind { drawRect(palette.lampBrush, size = Size(size.width * filled.value, size.height)) }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()

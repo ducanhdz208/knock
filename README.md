@@ -12,6 +12,7 @@ An Android app (13 and up) in Kotlin and Jetpack Compose, with Liquid Glass cont
 - **Doors.** Put a door in front of any app: free until its daily limit is used up, or a knock on every visit.
 - **The keeper.** Otto, or whatever you call it, listens to your reason and opens the door for some minutes,
   asks you to wait, or keeps it shut. Four manners and five levels of strictness.
+- **Four looks.** Lamplight, Dusk (violet to red), Night sea and Aurora, each light and dark, under Keeper › Colours.
 - **English and Vietnamese**, by the phone's language or your own choice in the Keeper tab.
 - **Three brains.** By default the phone decides by itself, offline. With your own API key, Claude or Gemini
   does; for Gemini a free key is enough. If they don't answer, the phone steps in.

@@ -1,5 +1,6 @@
 package io.github.ducanhdz208.knock.ui.parts
 
+import io.github.ducanhdz208.knock.ui.theme.LocalPalette
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
@@ -74,8 +75,6 @@ private fun pose(mood: Mood, tone: Tone): Pose {
 }
 
 private val White = arrayOf(0f to Color.White, 0.7f to Color(0xFFF7F6F4), 1f to Color(0xFFDCDAD6))
-private val Lamp = arrayOf(0.45f to Color(0xFFFFD070), 0.8f to Color(0xFFFFB02E), 1f to Color(0xFFE58A00))
-private val LampLine = Color(0xFFFFB938)
 private val LidLight = Color(0xFF424248)
 private val LidDark = Color(0xFF1F1F22)
 private val RimLight = Color(0xFF4A4A51)
@@ -141,11 +140,21 @@ fun KeeperEye(mood: Mood, tone: Tone, modifier: Modifier = Modifier) {
         remember { Animatable(0f) }.asState()
     }
 
+    val palette = LocalPalette.current
     val inside = rememberLayerBackdrop()
     Box(modifier.aspectRatio(1f), Alignment.Center) {
+        if (palette.glows) Canvas(Modifier.fillMaxSize()) {
+            // The light behind the door shines past the rim.
+            val reach = size.minDimension * 0.78f
+            val light = palette.marks[palette.marks.size / 2]
+            drawCircle(
+                Brush.radialGradient(0.55f to light.copy(alpha = 0.5f), 0.75f to light.copy(alpha = 0.16f), 1f to light.copy(alpha = 0f), radius = reach),
+                reach,
+            )
+        }
         Canvas(Modifier.fillMaxSize()) { drawCircle(Brush.verticalGradient(listOf(RimLight, RimDark))) }
         Canvas(Modifier.fillMaxSize(OPENING).clip(CircleShape).layerBackdrop(inside)) {
-            drawEyeball(Offset(glance.value.x + sway, glance.value.y + lookY), pupil)
+            drawEyeball(Offset(glance.value.x + sway, glance.value.y + lookY), pupil, palette.iris)
         }
         Box(
             Modifier.fillMaxSize(OPENING).drawBackdrop(
@@ -159,6 +168,7 @@ fun KeeperEye(mood: Mood, tone: Tone, modifier: Modifier = Modifier) {
         )
         Canvas(Modifier.fillMaxSize(OPENING).clip(CircleShape)) {
             drawLids(
+                light = palette.iris[1],
                 upper = upper + (0.58f - upper) * blink.value,
                 lower = lower + (0.42f - lower).coerceAtLeast(0f) * blink.value,
                 upperCurve = upperCurve + (-0.1f - upperCurve) * blink.value,
@@ -175,22 +185,22 @@ fun KeeperEye(mood: Mood, tone: Tone, modifier: Modifier = Modifier) {
     }
 }
 
-private fun DrawScope.drawEyeball(look: Offset, pupilScale: Float) {
+private fun DrawScope.drawEyeball(look: Offset, pupilScale: Float, colours: List<Color>) {
     val r = size.minDimension / 2
     drawCircle(Brush.radialGradient(*White, center = center, radius = r))
     val iris = r * IRIS * pupilScale
     val at = center + Offset(look.x, look.y) * (r * 0.5f)
-    drawCircle(Brush.radialGradient(*Lamp, center = at, radius = iris), iris, at)
+    drawCircle(Brush.radialGradient(0.45f to colours[0], 0.8f to colours[1], 1f to colours[2], center = at, radius = iris), iris, at)
     drawCircle(Pupil, iris * PUPIL_IN_IRIS, at)
     drawCircle(Color.White, iris * 0.19f, at + Offset(-iris * 0.36f, -iris * 0.4f))
     drawCircle(Color.White.copy(alpha = 0.55f), iris * 0.08f, at + Offset(iris * 0.34f, iris * 0.38f))
 }
 
-private fun DrawScope.drawLids(upper: Float, lower: Float, upperCurve: Float, lowerCurve: Float) {
+private fun DrawScope.drawLids(light: Color, upper: Float, lower: Float, upperCurve: Float, lowerCurve: Float) {
     val r = size.minDimension / 2
     // As the lids meet, what is left between them turns to lamplight.
     val shut = ((upper + lower - 0.8f) / 0.2f).coerceIn(0f, 1f)
-    if (shut > 0f) drawCircle(LampLine, r, alpha = shut)
+    if (shut > 0f) drawCircle(light, r, alpha = shut)
 
     // A thin line of light stays between the lids, even when the eye is shut.
     val gap = r * 0.024f

@@ -47,10 +47,11 @@ fun LiquidButton(
     height: Dp = 50.dp,
     padding: Dp = 18.dp,
     floats: Boolean = true,
-    tint: Color = Color.Unspecified,
+    lit: Boolean = false,
     surfaceColor: Color = LocalPalette.current.glass,
     content: @Composable RowScope.() -> Unit
 ) {
+    val palette = LocalPalette.current
     val animationScope = rememberCoroutineScope()
 
     val interactiveHighlight = remember(animationScope) {
@@ -66,11 +67,16 @@ fun LiquidButton(
                 shape = { Capsule() },
                 effects = {
                     vibrancy()
-                    blur(if (tint.isSpecified) 10f.dp.toPx() else 3f.dp.toPx())
+                    blur(if (lit) 10f.dp.toPx() else 3f.dp.toPx())
                     lens(12f.dp.toPx(), 24f.dp.toPx())
                 },
-                highlight = { Highlight.Default.copy(alpha = if (tint.isSpecified) 0.3f else 0.55f) },
-                shadow = if (floats) ({ Shadow.Default }) else null,
+                highlight = { Highlight.Default.copy(alpha = if (lit) 0.3f else 0.55f) },
+                shadow = when {
+                    // The light of the button falls on what is around it.
+                    lit && enabled && palette.glows -> ({ Shadow(radius = 26f.dp, color = palette.marks[palette.marks.size / 2].copy(alpha = 0.55f)) })
+                    floats -> ({ Shadow.Default })
+                    else -> null
+                },
                 layerBlock = if (enabled) {
                     {
                         val width = size.width
@@ -100,8 +106,8 @@ fun LiquidButton(
                     null
                 },
                 onDrawSurface = {
-                    // A tinted button carries text, so its colour stays nearly solid.
-                    if (tint.isSpecified) drawRect(tint.copy(alpha = 0.97f)) else drawRect(surfaceColor)
+                    // A lit button carries text, so its colour stays nearly solid.
+                    if (lit) drawRect(palette.lampBrush, alpha = 0.97f) else drawRect(surfaceColor)
                 }
             )
             .clickable(

@@ -1,5 +1,8 @@
 package io.github.ducanhdz208.knock.ui.focus
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.alpha
+import io.github.ducanhdz208.knock.ui.parts.LitArc
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -113,21 +116,22 @@ fun Dial(minutes: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
             },
         Alignment.Center,
     ) {
-        Canvas(Modifier.fillMaxSize().layerBackdrop(ring)) {
-            drawRect(palette.ground)
-            val width = 26.dp.toPx()
-            val inset = width / 2 + 9.dp.toPx()
-            val box = Size(size.width - 2 * inset, size.height - 2 * inset)
-            drawArc(palette.track, 0f, 360f, false, Offset(inset, inset), box, style = Stroke(width))
-            drawArc(
-                palette.lampMark, -90f, 360f * turn.value, false, Offset(inset, inset), box,
-                style = Stroke(width, cap = StrokeCap.Round),
-            )
-            // A mark every quarter of an hour.
-            for (i in 0 until 8) rotate(i * 45f) {
-                val top = inset + width / 2 + 9.dp.toPx()
-                drawLine(palette.faint, Offset(center.x, top), Offset(center.x, top + 6.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+        val lit: @Composable (Modifier) -> Unit = { place ->
+            LitArc(26.dp, 9.dp, { turn.value }, place) { at, box ->
+                drawArc(palette.track, 0f, 360f, false, at, box, style = Stroke(26.dp.toPx()))
+                // A mark every quarter of an hour.
+                for (i in 0 until 8) rotate(i * 45f) {
+                    val top = (9 + 26 + 9).dp.toPx()
+                    drawLine(palette.faint, Offset(center.x, top), Offset(center.x, top + 6.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+                }
             }
+        }
+        // What the bead sees through its glass has a ground of its own. The page's shines through what the person sees.
+        if (palette.glows) {
+            Box(Modifier.fillMaxSize().alpha(0f).layerBackdrop(ring).background(palette.ground)) { lit(Modifier.fillMaxSize()) }
+            lit(Modifier.fillMaxSize())
+        } else {
+            Box(Modifier.fillMaxSize().layerBackdrop(ring).background(palette.ground)) { lit(Modifier.fillMaxSize()) }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("$minutes", style = Type.timer)
